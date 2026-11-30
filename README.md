@@ -126,17 +126,33 @@ Ketentuan format:
 
 ## Deployment Produksi
 
-### 1. Docker Compose
-Jalankan aplikasi menggunakan Docker Compose:
+### 1. Image Docker Otomatis dari GitHub Actions
+Setiap kali kode didorong ke repositori GitHub, GitHub Actions akan membangun dan mengunggah image Docker ke GitHub Container Registry (GHCR). Aplikasi tidak perlu dibangun ulang di server.
+
+Aturan penandaan (tag) image:
+- Push ke branch `dev` menghasilkan image `:dev`.
+- Push ke branch `main` menghasilkan image `:latest`.
+
+Alur kerja berada pada berkas `.github/workflows/docker-publish.yml`. Berkas `docker-compose.yml` di server sudah merujuk langsung ke `ghcr.io/noorkhafidzin/ringkasan:latest`. Untuk memakai kanal pengembangan, ubah tag menjadi `:dev`.
+
+Jika repositori GitHub bersifat privat, lakukan autentikasi sekali di server dengan perintah berikut menggunakan Personal Access Token yang memiliki hak baca paket:
+
 ```bash
-docker compose up -d --build
+echo TOKEN_KAMU | docker login ghcr.io -u USERNAME_GITHUB --password-stdin
+```
+
+### 2. Menjalankan di Server
+Tarik image terbaru dan jalankan kontainer:
+```bash
+docker compose pull
+docker compose up -d
 ```
 
 Aplikasi berjalan pada port `3000` dengan volume persisten:
 - `./data`: menyimpan berkas database SQLite (`app.db`).
 - `./uploads`: menyimpan berkas lampiran materi.
 
-### 2. Reverse Proxy dengan Caddy
+### 3. Reverse Proxy dengan Caddy
 Gunakan konfigurasi berikut pada berkas `Caddyfile`:
 ```caddy
 domain-kamu.com {
