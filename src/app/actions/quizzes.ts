@@ -1,0 +1,216 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { db } from "@/db";
+import { quizzes, questions, attempts } from "@/db/schema";
+import { requireAuthForAction } from "@/lib/auth";
+import { eq, asc, inArray } from "drizzle-orm";
+import { parseImport } from "@/lib/import-parser";
+import { calculateScore } from "@/lib/score";
+
+const QuizSchema = z.object({
+  title: z.string().min(1).max(200),
+});
+
+export async function createQuiz(subjectId: string, formData: FormData) {
+  await requireAuthForAction();
+  const parsed = QuizSchema.safeParse({ title: formData.get("title") });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+
+  const [row] = await db
+    .insert(quizzes)
+    .values({ subjectId, title: parsed.data.title })
+    .returning({ id: quizzes.id });
+
+  revalidatePath(`/s/${subjectId}`);
+  redirect(`/quiz/${row!.id}/edit`);
+}
+
+export async function updateQuiz(id: string, formData: FormData) {
+  await requireAuthForAction();
+  const parsed = QuizSchema.safeParse({ title: formData.get("title") });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+
+  const quiz = await db.query.quizzes.findFirst({ where: eq(quizzes.id, id) });
+  if (!quiz) return { error: "Set tidak ditemukan" };
+
+  await db.update(quizzes).set({ title: parsed.data.title }).where(eq(quizzes.id, id));
+  revalidatePath(`/quiz/${id}`);
+  revalidatePath(`/quiz/${id}/edit`);
+  revalidatePath(`/s/${quiz.subjectId}`);
+  return { success: true };
+}
+
+export async function deleteQuiz(id: string, subjectId: string) {
+  await requireAuthForAction();
+  await db.delete(quizzes).where(eq(quizzes.id, id));
+  revalidatePath(`/s/${subjectId}`);
+  redirect(`/s/${subjectId}`);
+}
+
+const QuestionSchema = z.object({
+  body: z.string().min(1),
+  options: z.array(z.string().min(1)).min(2).max(5),
+  answerIndex: z.number().int().min(0),
+  explanation: z.string().default(""),
+});
+
+export async function createQuestion(quizId: string, formData: FormData) {
+  await requireAuthForAction();
+
+  const optionCount = Number(formData.get("optionCount") ?? 4);
+  const opts: string[] = [];
+  for (let i = 0; i < optionCount; i++) {
+    opts.push(String(formData.get(`option_${i}`) ?? ""));
+  }
+
+  const parsed = QuestionSchema.safeParse({
+    body: formData.get("body"),
+    options: opts,
+    answerIndex: Number(formData.get("answerIndex") ?? 0),
+    explanation: formData.get("explanation") ?? "",
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+
+  // Posisi terakhir
+  const existing = await db.query.questions.findMany({
+    where: eq(questions.quizId, quizId),
+    columns: { position: true },
+  });
+  const maxPos = existing.reduce((m, q) => Math.max(m, q.position), -1);
+
+  await db.insert(questions).values({
+    quizId,
+    position: maxPos + 1,
+    ...parsed.data,
+  });
+
+  revalidatePath(`/quiz/${quizId}/edit`);
+  return { success: true };
+}
+
+export async function updateQuestion(id: string, quizId: string, formData: FormData) {
+  await requireAuthForAction();
+
+  const optionCount = Number(formData.get("optionCount") ?? 4);
+  const opts: string[] = [];
+  for (let i = 0; i < optionCount; i++) {
+    opts.push(String(formData.get(`option_${i}`) ?? ""));
+  }
+
+  const parsed = QuestionSchema.safeParse({
+    body: formData.get("body"),
+    options: opts,
+    answerIndex: Number(formData.get("answerIndex") ?? 0),
+    explanation: formData.get("explanation") ?? "",
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+
+  await db.update(questions).set(parsed.data).where(eq(questions.id, id));
+  revalidatePath(`/quiz/${quizId}/edit`);
+  return { success: true };
+}
+
+export async function deleteQuestion(id: string, quizId: string) {
+  await requireAuthForAction();
+  await db.delete(questions).where(eq(questions.id, id));
+
+  // Renumber positions
+  const remaining = await db.query.questions.findMany({
+    where: eq(questions.quizId, quizId),
+    orderBy: asc(questions.position),
+  });
+  for (let i = 0; i < remaining.length; i++) {
+    await db
+      .update(questions)
+      .set({ position: i })
+      .where(eq(questions.id, remaining[i]!.id));
+  }
+
+  revalidatePath(`/quiz/${quizId}/edit`);
+  return { success: true };
+}
+
+export async function duplicateQuestion(id: string, quizId: string) {
+  await requireAuthForAction();
+  const src = await db.query.questions.findFirst({ where: eq(questions.id, id) });
+  if (!src) return { error: "Soal tidak ditemukan" };
+
+  const all = await db.query.questions.findMany({
+    where: eq(questions.quizId, quizId),
+    columns: { position: true },
+  });
+  const maxPos = all.reduce((m, q) => Math.max(m, q.position), -1);
+
+  await db.insert(questions).values({
+    quizId,
+    position: maxPos + 1,
+    body: src.body,
+    options: src.options,
+    answerIndex: src.answerIndex,
+    explanation: src.explanation,
+  });
+
+  revalidatePath(`/quiz/${quizId}/edit`);
+  return { success: true };
+}
+
+export async function importQuestions(quizId: string, formData: FormData) {
+  await requireAuthForAction();
+  const raw = String(formData.get("raw") ?? "");
+  const result = parseImport(raw);
+
+  if (result.valid.length === 0) {
+    return { error: "Tidak ada soal valid yang ditemukan.", errors: result.errors };
+  }
+
+  const all = await db.query.questions.findMany({
+    where: eq(questions.quizId, quizId),
+    columns: { position: true },
+  });
+  let pos = all.reduce((m, q) => Math.max(m, q.position), -1) + 1;
+
+  for (const q of result.valid) {
+    await db.insert(questions).values({ quizId, position: pos++, ...q });
+  }
+
+  revalidatePath(`/quiz/${quizId}/edit`);
+  return { success: true, imported: result.valid.length, errors: result.errors };
+}
+
+export async function submitAttempt(quizId: string, formData: FormData) {
+  await requireAuthForAction();
+
+  const qs = await db.query.questions.findMany({
+    where: eq(questions.quizId, quizId),
+    orderBy: asc(questions.position),
+  });
+
+  const answers: Record<string, number | null> = {};
+  for (const q of qs) {
+    const val = formData.get(`answer_${q.id}`);
+    answers[q.id] = val !== null ? Number(val) : null;
+  }
+
+  const score = calculateScore(qs, answers);
+
+  const [row] = await db
+    .insert(attempts)
+    .values({ quizId, answers, score })
+    .returning({ id: attempts.id });
+
+  revalidatePath(`/quiz/${quizId}`);
+  redirect(`/attempt/${row!.id}`);
+}

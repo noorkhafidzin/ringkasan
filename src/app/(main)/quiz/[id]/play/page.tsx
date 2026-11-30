@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { db } from "@/db";
+import { quizzes, questions } from "@/db/schema";
+import { eq, asc } from "drizzle-orm";
+import { QuizPlayer } from "./quiz-player";
+
+export const metadata: Metadata = { title: "Mengerjakan Latihan" };
+
+interface Props {
+  params: Promise<{ id: string }>;
+}
+
+export default async function QuizPlayPage({ params }: Props) {
+  const { id } = await params;
+
+  const quiz = await db.query.quizzes.findFirst({ where: eq(quizzes.id, id) });
+  if (!quiz) notFound();
+
+  const questionList = await db
+    .select()
+    .from(questions)
+    .where(eq(questions.quizId, id))
+    .orderBy(asc(questions.position));
+
+  if (questionList.length === 0) redirect(`/quiz/${id}`);
+
+  return (
+    <QuizPlayer
+      quizId={id}
+      quizTitle={quiz.title}
+      questions={questionList.map((q) => ({
+        id: q.id,
+        body: q.body,
+        options: q.options as string[],
+      }))}
+    />
+  );
+}
