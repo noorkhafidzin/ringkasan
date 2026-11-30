@@ -1,0 +1,528 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { TopBar } from "@/components/nav/top-bar";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog } from "@/components/ui/dialog";
+import {
+  User,
+  Settings,
+  Trophy,
+  RotateCcw,
+  Play,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  HelpCircle,
+  Lock,
+  Target,
+  ArrowRight,
+} from "lucide-react";
+import {
+  updateProfile,
+  changePassword,
+  resetQuizAttempts,
+  resetAllQuizAttempts,
+  type PerformanceAnalysis,
+} from "@/app/actions/profile";
+import { formatDate } from "@/lib/utils";
+
+interface UserProfileData {
+  displayName: string;
+  bio: string;
+  studyTarget: string;
+  hasCustomPassword: boolean;
+}
+
+interface ProfileViewProps {
+  profile: UserProfileData;
+  analysis: PerformanceAnalysis;
+}
+
+export function ProfileView({ profile, analysis }: ProfileViewProps) {
+  const [activeTab, setActiveTab] = useState<"analysis" | "settings">("analysis");
+  const [isPending, startTransition] = useTransition();
+
+  // Profile Edit State
+  const [name, setName] = useState(profile.displayName);
+  const [bio, setBio] = useState(profile.bio);
+  const [target, setTarget] = useState(profile.studyTarget);
+  const [profileMessage, setProfileMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Password State
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Reset Modal State
+  const [quizToReset, setQuizToReset] = useState<{ id: string; title: string } | null>(null);
+  const [showResetAllModal, setShowResetAllModal] = useState(false);
+
+  function handleProfileSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setProfileMessage(null);
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.set("displayName", name);
+      formData.set("bio", bio);
+      formData.set("studyTarget", target);
+
+      const res = await updateProfile(formData);
+      if (res?.error) {
+        setProfileMessage({ type: "error", text: res.error });
+      } else {
+        setProfileMessage({ type: "success", text: "Profil berhasil diperbarui." });
+      }
+    });
+  }
+
+  function handlePasswordSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPasswordMessage(null);
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.set("currentPassword", currentPassword);
+      formData.set("newPassword", newPassword);
+      formData.set("confirmPassword", confirmPassword);
+
+      const res = await changePassword(formData);
+      if (res?.error) {
+        setPasswordMessage({ type: "error", text: res.error });
+      } else {
+        setPasswordMessage({ type: "success", text: "Password berhasil diganti." });
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+    });
+  }
+
+  function handleConfirmResetSingle() {
+    if (!quizToReset) return;
+    startTransition(async () => {
+      await resetQuizAttempts(quizToReset.id);
+      setQuizToReset(null);
+    });
+  }
+
+  function handleConfirmResetAll() {
+    startTransition(async () => {
+      await resetAllQuizAttempts();
+      setShowResetAllModal(false);
+    });
+  }
+
+  return (
+    <>
+      <TopBar title="Profil & Pencapaian" />
+
+      <div className="mx-auto max-w-lg p-4 flex flex-col gap-4">
+        {/* Header Profil Singkat */}
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="flex items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-100 text-primary-700 font-bold text-xl select-none">
+              {profile.displayName.slice(0, 2).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold text-gray-900 truncate">
+                {profile.displayName}
+              </h2>
+              <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">
+                {profile.bio}
+              </p>
+              <div className="mt-2.5 flex items-center gap-1.5 text-xs text-primary-700 bg-primary-50 rounded-lg px-2.5 py-1">
+                <Target size={14} className="shrink-0 text-primary-600" />
+                <span className="truncate">{profile.studyTarget}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tab Selector */}
+          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-gray-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab("analysis")}
+              className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === "analysis"
+                  ? "bg-primary-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              <Trophy size={16} />
+              Pencapaian Latihan
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("settings")}
+              className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === "settings"
+                  ? "bg-primary-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              <Settings size={16} />
+              Pengaturan Akun
+            </button>
+          </div>
+        </div>
+
+        {/* TAB 1: PENCAPAIAN & ANALISIS HASIL LATIHAN */}
+        {activeTab === "analysis" && (
+          <div className="flex flex-col gap-4">
+            {/* Kartu Ringkasan Metrik */}
+            <div className="grid grid-cols-2 gap-3">
+              <Card className="p-4 border-gray-200 bg-white">
+                <p className="text-xs text-gray-500 font-medium">Tingkat Kelulusan</p>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="text-2xl font-bold text-primary-700">
+                    {analysis.passRate}%
+                  </span>
+                  <span className="text-xs text-gray-400">lolos</span>
+                </div>
+                <div className="mt-2 h-1.5 w-full rounded-full bg-gray-100 overflow-hidden">
+                  <div
+                    className="h-full bg-primary-600 rounded-full transition-all"
+                    style={{ width: `${analysis.passRate}%` }}
+                  />
+                </div>
+              </Card>
+
+              <Card className="p-4 border-gray-200 bg-white">
+                <p className="text-xs text-gray-500 font-medium">Status Lolos</p>
+                <div className="mt-1 flex items-baseline gap-1">
+                  <span className="text-2xl font-bold text-green-700">
+                    {analysis.passedQuizzes}
+                  </span>
+                  <span className="text-xs text-gray-400">/ {analysis.totalQuizzes} set</span>
+                </div>
+                <p className="mt-2 text-[11px] text-gray-500">
+                  Passing grade: 80% benar
+                </p>
+              </Card>
+
+              <Card className="p-4 border-gray-200 bg-white">
+                <p className="text-xs text-gray-500 font-medium">Rata-rata Nilai</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900">
+                  {analysis.averageScore}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-400">
+                  Dari hasil tes terbaru
+                </p>
+              </Card>
+
+              <Card className="p-4 border-gray-200 bg-white">
+                <p className="text-xs text-gray-500 font-medium">Total Percobaan</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900">
+                  {analysis.totalAttempts}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-400">
+                  Latihan telah dikerjakan
+                </p>
+              </Card>
+            </div>
+
+            {/* Banner Kriteria Lolos */}
+            <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-3.5 text-xs text-gray-600">
+              <span className="font-semibold text-gray-900">Kriteria Evaluasi: </span>
+              Latihan dinyatakan <span className="font-semibold text-green-700">Lolos</span> apabila nilai hasil latihan terbaru mencapai minimal <span className="font-semibold text-gray-900">80% benar</span>. Kamu dapat menjalankan latihan lagi kapan saja untuk memperbarui nilai, atau mereset hasil menggunakan tombol di bawah.
+            </div>
+
+            {/* Daftar Set Latihan & Status Kelulusan */}
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 text-sm">
+                  Hasil per Set Latihan
+                </h3>
+                {analysis.totalAttempts > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResetAllModal(true)}
+                    className="text-xs text-red-600 hover:text-red-700 font-medium flex items-center gap-1 cursor-pointer py-1"
+                  >
+                    <Trash2 size={13} />
+                    Reset Semua
+                  </button>
+                )}
+              </div>
+
+              {analysis.items.length === 0 ? (
+                <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
+                  Belum ada set latihan soal yang dibuat.
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {analysis.items.map((quiz) => (
+                    <Card key={quiz.id} className="p-4 border-gray-200 bg-white">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <span className="text-[10px] font-semibold text-primary-600 uppercase tracking-wide">
+                            {quiz.subjectName}
+                          </span>
+                          <h4 className="font-semibold text-gray-900 text-sm mt-0.5 truncate">
+                            {quiz.title}
+                          </h4>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {quiz.questionCount} soal · {quiz.totalAttempts} kali dicoba
+                          </p>
+                        </div>
+
+                        {quiz.status === "passed" && (
+                          <Badge variant="success" className="shrink-0 flex items-center gap-1 font-semibold">
+                            <CheckCircle2 size={12} />
+                            Lolos ({quiz.latestScore})
+                          </Badge>
+                        )}
+                        {quiz.status === "failed" && (
+                          <Badge variant="warning" className="shrink-0 flex items-center gap-1 font-semibold">
+                            <AlertCircle size={12} />
+                            Skor {quiz.latestScore} (&lt;80)
+                          </Badge>
+                        )}
+                        {quiz.status === "unattempted" && (
+                          <Badge variant="secondary" className="shrink-0 flex items-center gap-1">
+                            <HelpCircle size={12} />
+                            Belum Ada Nilai
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between border-t border-gray-100 pt-2.5">
+                        <span className="text-[11px] text-gray-400">
+                          {quiz.latestDate ? formatDate(quiz.latestDate) : "Belum dikerjakan"}
+                        </span>
+
+                        <div className="flex items-center gap-1.5">
+                          {quiz.totalAttempts > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 text-xs px-2 min-h-[36px]"
+                              onClick={() => setQuizToReset({ id: quiz.id, title: quiz.title })}
+                            >
+                              <RotateCcw size={13} className="mr-1" />
+                              Reset
+                            </Button>
+                          )}
+
+                          <Link href={`/quiz/${quiz.id}/play`}>
+                            <Button size="sm" className="min-h-[36px] text-xs gap-1 font-medium">
+                              {quiz.totalAttempts > 0 ? (
+                                <>
+                                  <RotateCcw size={13} />
+                                  Ulangi
+                                </>
+                              ) : (
+                                <>
+                                  <Play size={13} />
+                                  Mulai
+                                </>
+                              )}
+                            </Button>
+                          </Link>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: PENGATURAN AKUN */}
+        {activeTab === "settings" && (
+          <div className="flex flex-col gap-5">
+            {/* Form Edit Profil */}
+            <Card className="border-gray-200 bg-white">
+              <CardHeader className="pb-3 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <User size={18} className="text-primary-600" />
+                  <h3 className="font-semibold text-gray-900 text-sm">
+                    Edit Profil Singkat
+                  </h3>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <form onSubmit={handleProfileSubmit} className="flex flex-col gap-3.5">
+                  {profileMessage && (
+                    <div
+                      className={`rounded-lg p-3 text-xs font-medium ${
+                        profileMessage.type === "success"
+                          ? "bg-green-50 text-green-800 border border-green-200"
+                          : "bg-red-50 text-red-800 border border-red-200"
+                      }`}
+                    >
+                      {profileMessage.text}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Nama Tampilan
+                    </label>
+                    <Input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Nama kamu"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Bio Singkat / Catatan
+                    </label>
+                    <Textarea
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Tuliskan catatan atau moto belajarmu"
+                      rows={2}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Target Belajar
+                    </label>
+                    <Input
+                      value={target}
+                      onChange={(e) => setTarget(e.target.value)}
+                      placeholder="Contoh: Target 80% passing grade pada setiap materi"
+                    />
+                  </div>
+
+                  <Button type="submit" disabled={isPending} className="mt-1 w-full min-h-[44px]">
+                    Simpan Profil
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Form Ganti Password */}
+            <Card className="border-gray-200 bg-white">
+              <CardHeader className="pb-3 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <Lock size={18} className="text-primary-600" />
+                  <h3 className="font-semibold text-gray-900 text-sm">
+                    Ganti Password
+                  </h3>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-3.5">
+                  {passwordMessage && (
+                    <div
+                      className={`rounded-lg p-3 text-xs font-medium ${
+                        passwordMessage.type === "success"
+                          ? "bg-green-50 text-green-800 border border-green-200"
+                          : "bg-red-50 text-red-800 border border-red-200"
+                      }`}
+                    >
+                      {passwordMessage.text}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Password Saat Ini
+                    </label>
+                    <Input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Masukkan password lama"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Password Baru (Minimal 8 Karakter)
+                    </label>
+                    <Input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Masukkan password baru"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-medium text-gray-700">
+                      Konfirmasi Password Baru
+                    </label>
+                    <Input
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Ketik ulang password baru"
+                      required
+                      minLength={8}
+                    />
+                  </div>
+
+                  <Button type="submit" disabled={isPending} className="mt-1 w-full min-h-[44px]">
+                    Ganti Password
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+
+      {/* Modal Konfirmasi Reset Riwayat Quiz Tertentu */}
+      {quizToReset && (
+        <Dialog open onClose={() => setQuizToReset(null)} title="Reset Hasil Latihan">
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-gray-600">
+              Apakah kamu ingin mereset hasil dan riwayat pengerjaan untuk{" "}
+              <span className="font-semibold text-gray-900">{quizToReset.title}</span>?
+            </p>
+            <p className="text-xs text-gray-500">
+              Nilai dan catatan percobaan pada set latihan ini akan dikosongkan sehingga kamu bisa mulai menguji materi dari awal.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setQuizToReset(null)} disabled={isPending}>
+                Batal
+              </Button>
+              <Button variant="danger" onClick={handleConfirmResetSingle} disabled={isPending}>
+                Reset Hasil
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+
+      {/* Modal Konfirmasi Reset Semua Riwayat Quiz */}
+      {showResetAllModal && (
+        <Dialog open onClose={() => setShowResetAllModal(false)} title="Reset Semua Hasil Latihan">
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-gray-600">
+              Apakah kamu yakin ingin mereset seluruh riwayat latihan pada semua mata kuliah?
+            </p>
+            <p className="text-xs text-red-600 font-medium">
+              Tindakan ini akan menghapus semua riwayat skor latihan yang tersimpan di sistem.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setShowResetAllModal(false)} disabled={isPending}>
+                Batal
+              </Button>
+              <Button variant="danger" onClick={handleConfirmResetAll} disabled={isPending}>
+                Ya, Reset Semua
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

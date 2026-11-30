@@ -70,11 +70,22 @@ export function verifyToken(token: string | null | undefined): boolean {
   }
 }
 
-export function verifyPassword(password: string): boolean {
-  const stored = process.env.AUTH_PASSWORD_HASH;
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64, {
+    N: 16384,
+    r: 8,
+    p: 1,
+  });
+  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
+}
+
+export function verifyPassword(password: string, customHash?: string | null): boolean {
+  const stored = customHash || process.env.AUTH_PASSWORD_HASH;
   if (!stored) return false;
 
-  const [scheme, saltHex, hashHex] = stored.split("$");
+  const normalized = stored.replace(/\\\$/g, "$");
+  const [scheme, saltHex, hashHex] = normalized.split("$");
   if (scheme !== "scrypt" || !saltHex || !hashHex) return false;
 
   try {

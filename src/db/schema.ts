@@ -87,6 +87,17 @@ export const attempts = sqliteTable(
   (table) => [index("attempts_quiz_idx").on(table.quizId, table.createdAt)],
 );
 
+export const userSettings = sqliteTable("user_settings", {
+  id: text("id").primaryKey().$defaultFn(() => "default"),
+  displayName: text("display_name").notNull().default("Pembelajar"),
+  bio: text("bio").notNull().default("Fokus menguasai materi dan menyelesaikan target latihan."),
+  studyTarget: text("study_target").notNull().default("Target 80% passing grade pada setiap set latihan"),
+  passwordHash: text("password_hash"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
 export const subjectsRelations = relations(subjects, ({ many }) => ({
   summaries: many(summaries),
   quizzes: many(quizzes),

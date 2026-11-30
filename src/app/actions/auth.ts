@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { db } from "@/db";
 import {
   clearLoginFailures,
   endSession,
@@ -27,7 +28,8 @@ export async function loginAction(
     return { error: "Terlalu banyak percobaan. Coba lagi dalam 10 menit." };
   }
 
-  if (!verifyPassword(password)) {
+  const setting = await db.query.userSettings.findFirst();
+  if (!verifyPassword(password, setting?.passwordHash)) {
     recordLoginFailure(key);
     return { error: "Password salah." };
   }

@@ -5,7 +5,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   await requireAuth();
   return (
     <>
-      <main className="min-h-screen pb-20">{children}</main>
+      <main className="min-h-screen pb-24">{children}</main>
       <BottomNav />
     </>
   );
