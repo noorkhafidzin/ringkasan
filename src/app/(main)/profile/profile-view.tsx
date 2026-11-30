@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/nav/top-bar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -63,6 +63,31 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
   // Reset Modal State
   const [quizToReset, setQuizToReset] = useState<{ id: string; title: string } | null>(null);
   const [showResetAllModal, setShowResetAllModal] = useState(false);
+
+  // Subject Filter State for Set Latihan
+  const [selectedSubject, setSelectedSubject] = useState<string>("all");
+
+  const subjects = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; count: number }>();
+    for (const item of analysis.items) {
+      const existing = map.get(item.subjectId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(item.subjectId, {
+          id: item.subjectId,
+          name: item.subjectName,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [analysis.items]);
+
+  const filteredAnalysisItems = useMemo(() => {
+    if (selectedSubject === "all") return analysis.items;
+    return analysis.items.filter((item) => item.subjectId === selectedSubject);
+  }, [analysis.items, selectedSubject]);
 
   function handleProfileSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -251,13 +276,48 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                 )}
               </div>
 
+              {/* Filter Pills per Matkul / Mapel */}
+              {subjects.length > 0 && (
+                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSubject("all")}
+                    className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                      selectedSubject === "all"
+                        ? "bg-gray-900 text-white"
+                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    Semua ({analysis.items.length})
+                  </button>
+                  {subjects.map((sub) => (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setSelectedSubject(sub.id)}
+                      className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                        selectedSubject === sub.id
+                          ? "bg-primary-600 text-white"
+                          : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      {sub.name} ({sub.count})
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {analysis.items.length === 0 ? (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
                   Belum ada set latihan soal yang dibuat.
                 </div>
+              ) : filteredAnalysisItems.length === 0 ? (
+                <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
+                  Tidak ada set latihan pada mata kuliah ini.
+                </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  {analysis.items.map((quiz) => (
+                  {filteredAnalysisItems.map((quiz) => (
                     <Card key={quiz.id} className="p-4 border-gray-200 bg-white">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">

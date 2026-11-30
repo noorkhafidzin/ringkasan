@@ -107,7 +107,7 @@ export default async function AttemptPage({ params }: Props) {
             const isEmpty = userAns == null;
 
             return (
-              <Link key={q.id} href={`/attempt/${id}/review/${idx + 1}`}>
+              <Link key={q.id} href={`/attempt/${id}/review#soal-${idx + 1}`}>
                 <Card className="flex items-center gap-3 p-4 hover:border-primary-200 transition-all">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center">
                     {isCorrect && <CheckCircle2 size={22} className="text-green-500" />}
@@ -130,7 +130,7 @@ export default async function AttemptPage({ params }: Props) {
 
         {/* Open review */}
         {questionList.length > 0 && (
-          <Link href={`/attempt/${id}/review/1`}>
+          <Link href={`/attempt/${id}/review`}>
             <Button size="lg" className="w-full gap-2">
               <MessageSquare size={18} />
               Lihat Pembahasan

@@ -32,7 +32,11 @@ export default async function SubjectPage({ params }: Props) {
   if (!subject) notFound();
 
   const [summaryList, quizList] = await Promise.all([
-    db.select().from(summaries).where(eq(summaries.subjectId, subjectId)).orderBy(asc(summaries.createdAt)),
+    db
+      .select()
+      .from(summaries)
+      .where(eq(summaries.subjectId, subjectId))
+      .orderBy(asc(summaries.position), asc(summaries.createdAt)),
     db.select().from(quizzes).where(eq(quizzes.subjectId, subjectId)).orderBy(asc(quizzes.createdAt)),
   ]);
 

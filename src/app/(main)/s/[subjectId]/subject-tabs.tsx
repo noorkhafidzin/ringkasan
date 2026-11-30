@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, ChangeEvent } from "react";
+import { useState, useEffect, useTransition, ChangeEvent } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -12,12 +12,15 @@ import {
   FileCode,
   AlertCircle,
   CheckCircle2,
+  ArrowUpDown,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn, formatDate } from "@/lib/utils";
 import { createQuiz, createQuizWithImport } from "@/app/actions/quizzes";
-import { createSummaryFromImport } from "@/app/actions/summaries";
+import { createSummaryFromImport, reorderSummaries } from "@/app/actions/summaries";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -43,6 +46,25 @@ interface SubjectTabsProps {
 
 export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps) {
   const [tab, setTab] = useState<"ringkasan" | "latihan">("ringkasan");
+  const [summaryList, setSummaryList] = useState(summaries);
+  const [isReorderingSummaries, setIsReorderingSummaries] = useState(false);
+
+  useEffect(() => {
+    setSummaryList(summaries);
+  }, [summaries]);
+
+  function moveSummary(idx: number, direction: "up" | "down") {
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= summaryList.length) return;
+    const next = [...summaryList];
+    const temp = next[idx]!;
+    next[idx] = next[targetIdx]!;
+    next[targetIdx] = temp;
+    setSummaryList(next);
+    startTransition(async () => {
+      await reorderSummaries(subjectId, next.map((s) => s.id));
+    });
+  }
 
   // State: Add empty quiz set
   const [addingQuiz, setAddingQuiz] = useState(false);
@@ -198,7 +220,18 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
               <Download size={14} />
               Unduh Template (.md)
             </a>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {summaryList.length > 1 && (
+                <Button
+                  size="sm"
+                  variant={isReorderingSummaries ? "default" : "outline"}
+                  onClick={() => setIsReorderingSummaries((prev) => !prev)}
+                  className="min-h-[36px]"
+                >
+                  <ArrowUpDown size={15} />
+                  {isReorderingSummaries ? "Selesai" : "Atur Urutan"}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -222,7 +255,13 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             </div>
           </div>
 
-          {summaries.length === 0 && (
+          {isReorderingSummaries && summaryList.length > 1 && (
+            <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-xs text-primary-800">
+              Gunakan tombol panah untuk memindahkan urutan ringkasan ke atas atau ke bawah.
+            </div>
+          )}
+
+          {summaryList.length === 0 && (
             <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400">
               <FileText size={36} className="mx-auto mb-3 opacity-50" />
               <p className="text-sm">Belum ada ringkasan materi</p>
@@ -232,20 +271,52 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             </div>
           )}
 
-          {summaries.map((s) => (
-            <Link key={s.id} href={`/summary/${s.id}`}>
-              <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
-                  <FileText size={18} className="text-blue-600" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{s.title}</p>
-                  <p className="text-xs text-gray-400">{formatDate(s.createdAt)}</p>
-                </div>
-                <ChevronRight size={16} className="shrink-0 text-gray-400" />
-              </Card>
-            </Link>
-          ))}
+          {isReorderingSummaries
+            ? summaryList.map((s, idx) => (
+                <Card key={s.id} className="flex items-center gap-3 p-3.5 border-gray-200 bg-white shadow-sm">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-sm text-gray-900">{s.title}</p>
+                    <p className="text-xs text-gray-400">{formatDate(s.createdAt)}</p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => moveSummary(idx, "up")}
+                      disabled={idx === 0 || isPending}
+                      aria-label={`Pindahkan ${s.title} ke atas`}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                    >
+                      <ChevronUp size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSummary(idx, "down")}
+                      disabled={idx === summaryList.length - 1 || isPending}
+                      aria-label={`Pindahkan ${s.title} ke bawah`}
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                    >
+                      <ChevronDown size={18} />
+                    </button>
+                  </div>
+                </Card>
+              ))
+            : summaryList.map((s) => (
+                <Link key={s.id} href={`/summary/${s.id}`}>
+                  <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                      <FileText size={18} className="text-blue-600" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{s.title}</p>
+                      <p className="text-xs text-gray-400">{formatDate(s.createdAt)}</p>
+                    </div>
+                    <ChevronRight size={16} className="shrink-0 text-gray-400" />
+                  </Card>
+                </Link>
+              ))}
         </div>
       )}
 

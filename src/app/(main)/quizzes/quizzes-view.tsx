@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/nav/top-bar";
 import { Card } from "@/components/ui/card";
@@ -15,91 +15,65 @@ interface QuizzesViewProps {
 }
 
 export function QuizzesView({ data }: QuizzesViewProps) {
-  const [filter, setFilter] = useState<"all" | "passed" | "failed" | "unattempted">("all");
+  const [selectedSubject, setSelectedSubject] = useState<string>("all");
 
-  const filteredItems = data.items.filter((item) => {
-    if (filter === "passed") return item.status === "passed";
-    if (filter === "failed") return item.status === "failed";
-    if (filter === "unattempted") return item.status === "unattempted";
-    return true;
-  });
+  const subjectList = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; count: number }>();
+    for (const item of data.items) {
+      const existing = map.get(item.subjectId);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(item.subjectId, {
+          id: item.subjectId,
+          name: item.subjectName,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [data.items]);
 
-  const passedCount = data.items.filter((i) => i.status === "passed").length;
-  const failedCount = data.items.filter((i) => i.status === "failed").length;
-  const unattemptedCount = data.items.filter((i) => i.status === "unattempted").length;
+  const filteredItems = useMemo(() => {
+    if (selectedSubject === "all") return data.items;
+    return data.items.filter((item) => item.subjectId === selectedSubject);
+  }, [data.items, selectedSubject]);
 
   return (
     <>
       <TopBar title="Daftar Latihan Soal" />
 
       <div className="mx-auto max-w-lg p-4 flex flex-col gap-4">
-        {/* Banner Kriteria Kelulusan */}
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary-700">
-                Kriteria Lolos Latihan
-              </p>
-              <p className="mt-0.5 text-sm text-gray-700">
-                Nilai minimal <span className="font-bold text-primary-800">80% benar</span> untuk dinyatakan lolos pada tiap set latihan.
-              </p>
-            </div>
-            <div className="rounded-lg bg-white px-2.5 py-1 text-center border border-blue-200 shrink-0">
-              <span className="block text-lg font-bold text-primary-600">
-                {data.passedQuizzes}/{data.totalQuizzes}
-              </span>
-              <span className="block text-[10px] text-gray-500 uppercase font-medium">Lolos</span>
-            </div>
+        {/* Filter Pills per Matkul / Mapel */}
+        {subjectList.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <button
+              type="button"
+              onClick={() => setSelectedSubject("all")}
+              className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                selectedSubject === "all"
+                  ? "bg-gray-900 text-white"
+                  : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              Semua ({data.totalQuizzes})
+            </button>
+            {subjectList.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setSelectedSubject(sub.id)}
+                className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                  selectedSubject === sub.id
+                    ? "bg-primary-600 text-white"
+                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                }`}
+              >
+                {sub.name} ({sub.count})
+              </button>
+            ))}
           </div>
-        </div>
-
-        {/* Filter Pills */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setFilter("all")}
-            className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-              filter === "all"
-                ? "bg-gray-900 text-white"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-            }`}
-          >
-            Semua ({data.totalQuizzes})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("passed")}
-            className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-              filter === "passed"
-                ? "bg-green-700 text-white"
-                : "bg-white text-green-700 border border-green-200 hover:bg-green-50"
-            }`}
-          >
-            Lolos ({passedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("failed")}
-            className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-              filter === "failed"
-                ? "bg-amber-600 text-white"
-                : "bg-white text-amber-700 border border-amber-200 hover:bg-amber-50"
-            }`}
-          >
-            Perlu Remidi ({failedCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter("unattempted")}
-            className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-              filter === "unattempted"
-                ? "bg-gray-700 text-white"
-                : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-            }`}
-          >
-            Belum Dikerjakan ({unattemptedCount})
-          </button>
-        </div>
+        )}
 
         {/* Daftar Quiz */}
         {filteredItems.length === 0 ? (
@@ -150,13 +124,13 @@ export function QuizzesView({ data }: QuizzesViewProps) {
 
                   <div className="flex items-center gap-2">
                     <Link href={`/quiz/${quiz.id}`}>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" className="min-h-[38px]">
                         Detail
                       </Button>
                     </Link>
 
                     <Link href={`/quiz/${quiz.id}/play`}>
-                      <Button size="sm" className="gap-1.5 font-medium">
+                      <Button size="sm" className="gap-1.5 font-medium min-h-[38px]">
                         {quiz.totalAttempts > 0 ? (
                           <>
                             <RotateCcw size={14} />

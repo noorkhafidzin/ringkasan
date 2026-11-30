@@ -32,9 +32,13 @@ export const summaries = sqliteTable(
       .references(() => subjects.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     content: text("content").notNull().default(""),
+    position: integer("position").notNull().default(0),
     createdAt: createdAt(),
   },
-  (table) => [index("summaries_subject_idx").on(table.subjectId)],
+  (table) => [
+    index("summaries_subject_idx").on(table.subjectId),
+    index("summaries_subject_position_idx").on(table.subjectId, table.position),
+  ],
 );
 
 export const quizzes = sqliteTable(

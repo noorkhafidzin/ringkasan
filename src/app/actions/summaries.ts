@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { summaries } from "@/db/schema";
 import { requireAuthForAction } from "@/lib/auth";
-import { eq } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import {
   MAX_IMAGES_PER_SUMMARY,
   hasImageToken,
@@ -107,12 +107,21 @@ export async function createSummary(subjectId: string, formData: FormData) {
   const images = await prepareImages(parsed.data.content, formData, summaryId);
   if (!images.ok) return { error: images.error };
 
+  const lastSummary = await db
+    .select({ position: summaries.position })
+    .from(summaries)
+    .where(eq(summaries.subjectId, subjectId))
+    .orderBy(desc(summaries.position))
+    .limit(1);
+  const nextPosition = (lastSummary[0]?.position ?? -1) + 1;
+
   try {
     await db.insert(summaries).values({
       id: summaryId,
       subjectId,
       title: parsed.data.title,
       content: images.data.content,
+      position: nextPosition,
     });
   } catch (error) {
     console.error("Gagal membuat ringkasan", error);
@@ -152,9 +161,17 @@ export async function createSummaryFromImport(subjectId: string, formData: FormD
     return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   }
 
+  const lastSummary = await db
+    .select({ position: summaries.position })
+    .from(summaries)
+    .where(eq(summaries.subjectId, subjectId))
+    .orderBy(desc(summaries.position))
+    .limit(1);
+  const nextPosition = (lastSummary[0]?.position ?? -1) + 1;
+
   const [row] = await db
     .insert(summaries)
-    .values({ subjectId, ...parsed.data })
+    .values({ subjectId, ...parsed.data, position: nextPosition })
     .returning({ id: summaries.id });
 
   revalidatePath(`/s/${subjectId}`);
@@ -225,4 +242,20 @@ export async function deleteSummary(id: string, subjectId: string) {
 
   revalidatePath(`/s/${subjectId}`);
   redirect(`/s/${subjectId}`);
+}
+
+export async function reorderSummaries(subjectId: string, summaryIds: string[]) {
+  await requireAuthForAction();
+
+  for (let i = 0; i < summaryIds.length; i++) {
+    const id = summaryIds[i];
+    if (!id) continue;
+    await db
+      .update(summaries)
+      .set({ position: i })
+      .where(and(eq(summaries.id, id), eq(summaries.subjectId, subjectId)));
+  }
+
+  revalidatePath(`/s/${subjectId}`);
+  return { success: true };
 }
