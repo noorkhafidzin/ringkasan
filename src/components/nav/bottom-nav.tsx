@@ -9,6 +9,11 @@ import { logoutAction } from "@/app/actions/auth";
 export function BottomNav() {
   const pathname = usePathname();
 
+  // Sembunyikan navigasi bawah saat sedang dalam mode pengerjaan kuis
+  if (pathname.includes("/play")) {
+    return null;
+  }
+
   const isRingkasanActive =
     pathname === "/" ||
     pathname.startsWith("/s/") ||
