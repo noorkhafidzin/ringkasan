@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { submitAttempt } from "@/app/actions/quizzes";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Flag } from "lucide-react";
+import { MarkdownRenderer } from "@/components/markdown/renderer";
 
 interface Question {
   id: string;
@@ -111,7 +112,7 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
       <main className="flex-1 mx-auto w-full max-w-lg p-4 flex flex-col gap-5 pb-32">
         <div className="rounded-xl bg-white border border-gray-200 shadow-sm p-5">
           <p className="text-sm text-gray-400 mb-2">Soal {current + 1}</p>
-          <p className="text-base font-medium leading-relaxed whitespace-pre-wrap">{q.body}</p>
+          <MarkdownRenderer content={q.body} />
         </div>
 
         <div className="flex flex-col gap-3">
@@ -120,6 +121,7 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
             return (
               <button
                 key={i}
+                type="button"
                 onClick={() => select(i)}
                 className={cn(
                   "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px]",
@@ -134,7 +136,9 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
                 )}>
                   {LETTERS[i]}
                 </span>
-                <span className="text-sm">{opt}</span>
+                <div className="flex-1 text-sm text-gray-800">
+                  <MarkdownRenderer content={opt} inline />
+                </div>
               </button>
             );
           })}

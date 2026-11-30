@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, CheckCircle2, XCircle, MinusCircle, MessageSquare } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { MarkdownRenderer } from "@/components/markdown/renderer";
 
 export const metadata: Metadata = { title: "Hasil Latihan" };
 
@@ -104,7 +105,9 @@ export default async function AttemptPage({ params }: Props) {
                     {isEmpty && <MinusCircle size={22} className="text-gray-300" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate">{q.body.slice(0, 70)}{q.body.length > 70 ? "…" : ""}</p>
+                    <div className="text-sm truncate">
+                      <MarkdownRenderer content={q.body.slice(0, 70) + (q.body.length > 70 ? "…" : "")} inline />
+                    </div>
                   </div>
                   <Badge variant={isCorrect ? "success" : isWrong ? "danger" : "secondary"} className="shrink-0">
                     #{idx + 1}

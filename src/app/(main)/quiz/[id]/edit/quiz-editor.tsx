@@ -18,6 +18,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Copy, Upload, ChevronDown, ChevronUp, Check, Download, FileCode } from "lucide-react";
 import type { Question } from "@/db/schema";
+import { MarkdownRenderer } from "@/components/markdown/renderer";
 
 interface QuizEditorProps {
   quizId: string;
@@ -136,18 +137,25 @@ export function QuizEditor({ quizId, quizTitle, subjectId, questions }: QuizEdit
                   </Button>
                 </div>
               </div>
-              <p className="text-sm font-medium mb-2 whitespace-pre-wrap">{q.body}</p>
-              <div className="flex flex-col gap-1">
+              <div className="text-sm font-medium mb-3">
+                <MarkdownRenderer content={q.body} />
+              </div>
+              <div className="flex flex-col gap-1.5">
                 {(q.options as string[]).map((opt, i) => (
-                  <div key={i} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${i === q.answerIndex ? "bg-green-50 text-green-800 font-medium" : "bg-gray-50 text-gray-700"}`}>
-                    <span className="font-mono text-xs shrink-0">{LETTERS[i]}</span>
-                    <span className="flex-1">{opt}</span>
-                    {i === q.answerIndex && <Check size={14} className="shrink-0" />}
+                  <div key={i} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm ${i === q.answerIndex ? "bg-green-50 text-green-800 font-medium border border-green-200" : "bg-gray-50 text-gray-700"}`}>
+                    <span className="font-mono text-xs shrink-0 font-semibold">{LETTERS[i]}</span>
+                    <div className="flex-1">
+                      <MarkdownRenderer content={opt} inline />
+                    </div>
+                    {i === q.answerIndex && <Check size={14} className="shrink-0 text-green-600" />}
                   </div>
                 ))}
               </div>
               {q.explanation && (
-                <p className="mt-2 text-xs text-gray-400 italic">Pembahasan: {q.explanation.slice(0, 80)}{q.explanation.length > 80 ? "…" : ""}</p>
+                <div className="mt-2.5 rounded-lg bg-amber-50/70 p-2 text-xs text-amber-900 border border-amber-100">
+                  <span className="font-semibold text-amber-800">Pembahasan: </span>
+                  <MarkdownRenderer content={q.explanation} inline />
+                </div>
               )}
             </CardContent>
           </Card>
