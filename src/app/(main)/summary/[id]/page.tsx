@@ -8,6 +8,7 @@ import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
+import { SummaryToc } from "@/components/summary/summary-toc";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -46,9 +47,10 @@ export default async function SummaryPage({ params }: Props) {
           </Link>
         }
       />
-      <article className="mx-auto max-w-2xl p-4 pb-10">
+      <article className="mx-auto w-full max-w-2xl min-w-0 overflow-x-hidden p-4 pb-24">
         <MarkdownRenderer content={summary.content} className="prose-base" />
       </article>
+      <SummaryToc content={summary.content} />
     </>
   );
 }

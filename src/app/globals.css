@@ -14,3 +14,26 @@
   --color-primary-900: #1e3a8a;
   --color-primary-950: #172554;
 }
+
+/* Prevent horizontal canvas scrolling leakage */
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* KaTeX formula containment: scroll inside its block if formula is wide, never leak to canvas */
+.katex-display {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.35rem 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.katex {
+  max-width: 100%;
+}
+

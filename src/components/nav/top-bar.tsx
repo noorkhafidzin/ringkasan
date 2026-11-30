@@ -15,9 +15,9 @@ export function TopBar({ title, left, right, className }: TopBarProps) {
         className,
       )}
     >
-      <div className="flex flex-1 items-center gap-2">
+      <div className="flex flex-1 min-w-0 items-center gap-2">
         {left}
-        <h1 className="flex-1 truncate font-semibold">{title}</h1>
+        <h1 className="flex-1 min-w-0 truncate font-semibold">{title}</h1>
         {right}
       </div>
     </header>
