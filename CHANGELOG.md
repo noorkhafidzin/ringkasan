@@ -2,6 +2,23 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [0.1.1] - 2026-11-30
+
+Dukungan gambar pada ringkasan materi.
+
+### Ditambahkan
+- Penyisipan gambar lokal ke ringkasan melalui tombol **Sisip Gambar**, drag and drop, dan paste dari clipboard.
+- Pratinjau gambar di editor memakai URL sementara browser dengan token `upload:N`; halaman baca memakai URL privat `/api/uploads/...`.
+- Penyajian berkas melalui route `GET /api/uploads/[file]` yang terlindung sesi, aman dari path traversal, dan mengirim header cache privat.
+- Validasi PNG, JPG, dan WebP maksimal 2 MB serta maksimal 10 gambar per ringkasan, dengan alt text otomatis dari nama berkas.
+- Pembersihan otomatis gambar saat referensi dihapus dari ringkasan atau saat ringkasan dihapus.
+- Unit test untuk parser token, escape alt text, dan ekstraksi nama berkas.
+
+### Diubah
+- Batas body Server Actions dinaikkan menjadi 24 MB untuk menampung 10 gambar berukuran maksimal 2 MB.
+- Tombol tab dan alat sisip gambar pada editor memakai target sentuh minimal 44px.
+- Nilai versi proyek disesuaikan menjadi 0.1.1 pada `package.json`, `package-lock.json`, dan `README.md`.
+
 ## [0.1.0] - 2026-11-30
 
 Rilis perdana aplikasi belajar mobile-first untuk ringkasan materi dan latihan soal mandiri (self-hosted).
