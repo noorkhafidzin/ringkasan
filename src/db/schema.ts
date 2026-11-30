@@ -80,6 +80,8 @@ export const attempts = sqliteTable(
       .$type<Record<string, number | null>>()
       .notNull(),
     score: integer("score").notNull(),
+    questionOrder: text("question_order", { mode: "json" })
+      .$type<string[]>(),
     createdAt: createdAt(),
   },
   (table) => [index("attempts_quiz_idx").on(table.quizId, table.createdAt)],

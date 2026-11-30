@@ -8,8 +8,9 @@ import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Pencil, Play, Clock, Trophy } from "lucide-react";
+import { ArrowLeft, Pencil, Clock, Trophy } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { QuizStartAction } from "./quiz-start-action";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -72,12 +73,7 @@ export default async function QuizDetailPage({ params }: Props) {
 
         {/* Start button */}
         {questionCount > 0 ? (
-          <Link href={`/quiz/${id}/play`}>
-            <Button size="lg" className="w-full gap-3">
-              <Play size={20} />
-              Mulai Latihan
-            </Button>
-          </Link>
+          <QuizStartAction quizId={id} />
         ) : (
           <div className="rounded-xl border-2 border-dashed border-gray-200 p-6 text-center text-sm text-gray-400">
             Tambahkan soal terlebih dahulu sebelum memulai latihan.

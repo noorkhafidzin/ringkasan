@@ -1,0 +1,1 @@
+ALTER TABLE `attempts` ADD `question_order` text;

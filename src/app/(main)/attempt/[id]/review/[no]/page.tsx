@@ -25,11 +25,21 @@ export default async function ReviewPage({ params }: Props) {
   const attempt = await db.query.attempts.findFirst({ where: eq(attempts.id, id) });
   if (!attempt) notFound();
 
-  const questionList = await db
+  const rawQuestionList = await db
     .select()
     .from(questions)
     .where(eq(questions.quizId, attempt.quizId))
     .orderBy(asc(questions.position));
+
+  let questionList = rawQuestionList;
+  if (attempt.questionOrder && Array.isArray(attempt.questionOrder) && attempt.questionOrder.length > 0) {
+    const orderMap = new Map((attempt.questionOrder as string[]).map((qid, idx) => [qid, idx]));
+    questionList = [...rawQuestionList].sort((a, b) => {
+      const posA = orderMap.has(a.id) ? orderMap.get(a.id)! : 9999;
+      const posB = orderMap.has(b.id) ? orderMap.get(b.id)! : 9999;
+      return posA - posB;
+    });
+  }
 
   const total = questionList.length;
   if (questionNo < 1 || questionNo > total) notFound();

@@ -26,11 +26,21 @@ export default async function AttemptPage({ params }: Props) {
 
   const quiz = await db.query.quizzes.findFirst({ where: eq(quizzes.id, attempt.quizId) });
 
-  const questionList = await db
+  const rawQuestionList = await db
     .select()
     .from(questions)
     .where(eq(questions.quizId, attempt.quizId))
     .orderBy(asc(questions.position));
+
+  let questionList = rawQuestionList;
+  if (attempt.questionOrder && Array.isArray(attempt.questionOrder) && attempt.questionOrder.length > 0) {
+    const orderMap = new Map((attempt.questionOrder as string[]).map((qid, idx) => [qid, idx]));
+    questionList = [...rawQuestionList].sort((a, b) => {
+      const posA = orderMap.has(a.id) ? orderMap.get(a.id)! : 9999;
+      const posB = orderMap.has(b.id) ? orderMap.get(b.id)! : 9999;
+      return posA - posB;
+    });
+  }
 
   const ans = attempt.answers as Record<string, number | null>;
 

@@ -258,9 +258,20 @@ export async function submitAttempt(quizId: string, formData: FormData) {
 
   const score = calculateScore(qs, answers);
 
+  const orderRaw = formData.get("question_order");
+  let questionOrder: string[] | undefined;
+  if (typeof orderRaw === "string" && orderRaw.trim()) {
+    try {
+      const parsed = JSON.parse(orderRaw);
+      if (Array.isArray(parsed) && parsed.every((id) => typeof id === "string")) {
+        questionOrder = parsed;
+      }
+    } catch {}
+  }
+
   const [row] = await db
     .insert(attempts)
-    .values({ quizId, answers, score })
+    .values({ quizId, answers, score, questionOrder })
     .returning({ id: attempts.id });
 
   revalidatePath(`/quiz/${quizId}`);

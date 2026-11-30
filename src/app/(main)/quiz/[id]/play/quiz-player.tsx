@@ -17,12 +17,49 @@ interface QuizPlayerProps {
   quizId: string;
   quizTitle: string;
   questions: Question[];
+  shuffle?: boolean;
 }
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 const STORAGE_KEY = (id: string) => `quiz_progress_${id}`;
+const STORAGE_ORDER_KEY = (id: string) => `quiz_order_${id}`;
 
-export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
+function shuffleQuestions<T>(array: T[]): T[] {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+  }
+  return arr;
+}
+
+export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: QuizPlayerProps) {
+  const [items] = useState<Question[]>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const savedOrder = sessionStorage.getItem(STORAGE_ORDER_KEY(quizId));
+        if (savedOrder) {
+          const parsedIds = JSON.parse(savedOrder);
+          if (Array.isArray(parsedIds) && parsedIds.length === questions.length) {
+            const map = new Map(questions.map((q) => [q.id, q]));
+            const restored = parsedIds.map((id) => map.get(id)).filter(Boolean) as Question[];
+            if (restored.length === questions.length) {
+              return restored;
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const ordered = shuffle ? shuffleQuestions(questions) : [...questions];
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem(STORAGE_ORDER_KEY(quizId), JSON.stringify(ordered.map((q) => q.id)));
+      } catch {}
+    }
+    return ordered;
+  });
+
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | null>>(() => {
     if (typeof window !== "undefined") {
@@ -36,9 +73,9 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const q = questions[current]!;
-  const total = questions.length;
-  const answered = questions.filter((qn) => answers[qn.id] != null).length;
+  const q = items[current]!;
+  const total = items.length;
+  const answered = items.filter((qn) => answers[qn.id] != null).length;
   const unanswered = total - answered;
 
   // Persist to sessionStorage
@@ -66,8 +103,10 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
       for (const [qId, ans] of Object.entries(answers)) {
         if (ans != null) formData.set(`answer_${qId}`, String(ans));
       }
+      formData.set("question_order", JSON.stringify(items.map((it) => it.id)));
       try {
         sessionStorage.removeItem(STORAGE_KEY(quizId));
+        sessionStorage.removeItem(STORAGE_ORDER_KEY(quizId));
       } catch {}
       await submitAttempt(quizId, formData);
     });
@@ -82,7 +121,7 @@ export function QuizPlayer({ quizId, quizTitle, questions }: QuizPlayerProps) {
           <span className="text-sm font-semibold">{current + 1} / {total}</span>
         </div>
         <div className="flex gap-1">
-          {questions.map((qn, i) => (
+          {items.map((qn, i) => (
             <button
               key={qn.id}
               onClick={() => setCurrent(i)}

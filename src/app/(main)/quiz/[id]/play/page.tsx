@@ -9,10 +9,14 @@ export const metadata: Metadata = { title: "Mengerjakan Latihan" };
 
 interface Props {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ shuffle?: string }>;
 }
 
-export default async function QuizPlayPage({ params }: Props) {
+export default async function QuizPlayPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const sParams = searchParams ? await searchParams : {};
+  // Default adalah acak (true), kecuali secara eksplisit dinonaktifkan (?shuffle=0 atau ?shuffle=false)
+  const shuffle = sParams.shuffle !== "0" && sParams.shuffle !== "false";
 
   const quiz = await db.query.quizzes.findFirst({ where: eq(quizzes.id, id) });
   if (!quiz) notFound();
@@ -29,6 +33,7 @@ export default async function QuizPlayPage({ params }: Props) {
     <QuizPlayer
       quizId={id}
       quizTitle={quiz.title}
+      shuffle={shuffle}
       questions={questionList.map((q) => ({
         id: q.id,
         body: q.body,
