@@ -32,6 +32,43 @@ export async function createSummary(subjectId: string, formData: FormData) {
   redirect(`/summary/${row!.id}`);
 }
 
+export async function createSummaryFromImport(subjectId: string, formData: FormData) {
+  await requireAuthForAction();
+
+  let title = String(formData.get("title") ?? "").trim();
+  let content = String(formData.get("content") ?? "");
+
+  const file = formData.get("file");
+  if (file && typeof file === "object" && "text" in file && typeof file.text === "function") {
+    const fileContent = await file.text();
+    if (fileContent) {
+      content = fileContent;
+    }
+    if (!title && "name" in file && typeof file.name === "string") {
+      title = file.name.replace(/\.[^/.]+$/, "");
+    }
+  }
+
+  // Jika judul masih kosong, cari heading # pertama dalam markdown
+  if (!title) {
+    const headingMatch = content.match(/^#\s+(.+)$/m);
+    title = headingMatch ? headingMatch[1].trim() : "Ringkasan Baru";
+  }
+
+  const parsed = SummarySchema.safeParse({ title, content });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
+  }
+
+  const [row] = await db
+    .insert(summaries)
+    .values({ subjectId, ...parsed.data })
+    .returning({ id: summaries.id });
+
+  revalidatePath(`/s/${subjectId}`);
+  redirect(`/summary/${row!.id}`);
+}
+
 export async function updateSummary(id: string, subjectId: string, formData: FormData) {
   await requireAuthForAction();
   const parsed = SummarySchema.safeParse({

@@ -23,10 +23,13 @@ export function parseImport(raw: string): ParseResult {
   const valid: ParsedQuestion[] = [];
   const errors: ParseResult["errors"] = [];
 
-  // Pisahkan soal berdasarkan baris kosong
-  const blocks = raw
+  // Normalisasi line-ending (CRLF / CR -> LF) agar kompatibel lintas OS dan input browser
+  const normalized = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+  // Pisahkan soal berdasarkan satu atau lebih baris kosong
+  const blocks = normalized
     .trim()
-    .split(/\n{2,}/)
+    .split(/\n\s*\n+/)
     .map((b) => b.trim())
     .filter(Boolean);
 
@@ -38,8 +41,16 @@ export function parseImport(raw: string): ParseResult {
 
     const lines = block.split("\n").map((l) => l.trim());
 
-    // Harus dimulai dengan Q:
-    if (!lines[0]?.startsWith("Q:")) {
+    // Abaikan blok komentar/instruksi yang tidak mengandung Q:
+    if (!lines.some((l) => l.startsWith("Q:") || l.startsWith("q:"))) {
+      if (lines.every((l) => l.startsWith("#") || l.startsWith("//") || !l)) {
+        continue;
+      }
+    }
+
+    // Jika ada komentar di awal blok sebelum Q:, cari baris pertama yang mulai dengan Q:
+    const qIndex = lines.findIndex((l) => l.startsWith("Q:") || l.startsWith("q:"));
+    if (qIndex === -1) {
       errors.push({
         block: block.slice(0, 60),
         line: startLine,
@@ -48,7 +59,8 @@ export function parseImport(raw: string): ParseResult {
       continue;
     }
 
-    const bodyLines: string[] = [lines[0].slice(2).trim()];
+    const effectiveLines = lines.slice(qIndex);
+    const bodyLines: string[] = [effectiveLines[0].slice(2).trim()];
     const options: string[] = [];
     let answerIndex = -1;
     let explanation = "";
@@ -59,13 +71,10 @@ export function parseImport(raw: string): ParseResult {
     let hasError = false;
     let errorMsg = "";
 
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
+    for (let i = 1; i < effectiveLines.length; i++) {
+      const line = effectiveLines[i];
 
       if (inExplanation) {
-        if (line.toLowerCase().startsWith("pembahasan:")) {
-          // already handled
-        }
         explLines.push(line);
         continue;
       }
@@ -74,6 +83,20 @@ export function parseImport(raw: string): ParseResult {
         inExplanation = true;
         const after = line.slice("pembahasan:".length).trim();
         if (after) explLines.push(after);
+        continue;
+      }
+
+      // Deteksi baris Kunci: B atau Jawaban: B
+      const keyMatch = line.match(/^(?:kunci|jawaban)\s*:\s*([A-Ea-e])/i);
+      if (keyMatch) {
+        const keyLetter = keyMatch[1].toUpperCase();
+        const optIdx = keyLetter.charCodeAt(0) - 65;
+        if (answerIndex !== -1 && answerIndex !== optIdx) {
+          hasError = true;
+          errorMsg = "Kunci jawaban bertentangan dengan tanda * pada opsi";
+          break;
+        }
+        answerIndex = optIdx;
         continue;
       }
 
@@ -86,7 +109,7 @@ export function parseImport(raw: string): ParseResult {
           .trim();
 
         if (starMarked) {
-          if (answerIndex !== -1) {
+          if (answerIndex !== -1 && answerIndex !== options.length) {
             hasError = true;
             errorMsg = "Hanya boleh ada satu opsi yang ditandai *";
             break;

@@ -20,9 +20,15 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
     const el = ref.current;
     if (!el) return;
     if (open) {
-      el.showModal();
+      if (!el.open) {
+        try {
+          el.showModal();
+        } catch {
+          // fallback
+        }
+      }
     } else {
-      el.close();
+      if (el.open) el.close();
     }
   }, [open]);
 

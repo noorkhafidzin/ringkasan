@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, Copy, Upload, ChevronDown, ChevronUp, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Copy, Upload, ChevronDown, ChevronUp, Check, Download, FileCode } from "lucide-react";
 import type { Question } from "@/db/schema";
 
 interface QuizEditorProps {
@@ -244,16 +244,59 @@ export function QuizEditor({ quizId, quizTitle, subjectId, questions }: QuizEdit
       {/* Import Dialog */}
       <Dialog open={showImport} onClose={() => setShowImport(false)} title="Import Soal Massal" className="max-w-lg">
         <form action={handleImport} className="flex flex-col gap-3">
-          <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-500 font-mono whitespace-pre-wrap leading-relaxed">
-{`Q: Rumus kimia air?
-A) H2O *
-B) CO2
-C) NaCl
-Pembahasan: Air tersusun dari 2H + O.`}
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-green-50 p-2.5 text-xs text-green-900">
+            <div>
+              <p className="font-medium">Mendukung Persamaan Matematika KaTeX</p>
+              <p className="text-green-700">Gunakan tanda $ untuk inline atau $$ untuk blok.</p>
+            </div>
+            <a
+              href="/templates/template-latihan-soal.txt"
+              download="template-latihan-soal.txt"
+              className="inline-flex shrink-0 items-center gap-1 font-semibold text-green-800 hover:text-green-950 underline"
+            >
+              <Download size={13} />
+              Unduh Template
+            </a>
           </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="file"
+              accept=".txt,.md"
+              id="quiz-editor-file"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                  const text = await file.text();
+                  setImportRaw(text);
+                } catch {
+                  setError("Gagal membaca berkas.");
+                }
+              }}
+              className="hidden"
+            />
+            <label
+              htmlFor="quiz-editor-file"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+            >
+              <Upload size={14} className="text-green-600" />
+              Pilih Berkas Soal (.txt / .md)
+            </label>
+            <span className="text-xs text-gray-400">atau tempel teks di bawah</span>
+          </div>
+
+          <div className="rounded-lg bg-gray-50 p-3 text-xs text-gray-500 font-mono whitespace-pre-wrap leading-relaxed">
+{`Q: Rumus percepatan $a$ dengan gaya $F$ dan massa $m$?
+A) $a = F \\cdot m$
+B) $a = \\frac{F}{m}$ *
+C) $a = \\frac{m}{F}$
+Pembahasan: Menurut Hukum II Newton, $\\Sigma F = m \\cdot a$, sehingga $a = \\frac{F}{m}$.`}
+          </div>
+
           <Textarea
             name="raw"
-            label="Tempel soal di sini"
+            label="Teks Soal"
             value={importRaw}
             onChange={(e) => setImportRaw(e.target.value)}
             rows={8}
@@ -277,7 +320,7 @@ Pembahasan: Air tersusun dari 2H + O.`}
           )}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setShowImport(false)}>Tutup</Button>
-            <Button type="submit" disabled={isPending}>Import</Button>
+            <Button type="submit" disabled={isPending || !importRaw.trim()}>Import</Button>
           </div>
         </form>
       </Dialog>

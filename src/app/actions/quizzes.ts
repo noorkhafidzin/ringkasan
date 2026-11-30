@@ -169,7 +169,14 @@ export async function duplicateQuestion(id: string, quizId: string) {
 
 export async function importQuestions(quizId: string, formData: FormData) {
   await requireAuthForAction();
-  const raw = String(formData.get("raw") ?? "");
+  let raw = String(formData.get("raw") ?? "");
+
+  const file = formData.get("file");
+  if (file && typeof file === "object" && "text" in file && typeof file.text === "function") {
+    const text = await file.text();
+    if (text) raw = text;
+  }
+
   const result = parseImport(raw);
 
   if (result.valid.length === 0) {
@@ -188,6 +195,51 @@ export async function importQuestions(quizId: string, formData: FormData) {
 
   revalidatePath(`/quiz/${quizId}/edit`);
   return { success: true, imported: result.valid.length, errors: result.errors };
+}
+
+export async function createQuizWithImport(subjectId: string, formData: FormData) {
+  await requireAuthForAction();
+
+  let title = String(formData.get("title") ?? "").trim();
+  let raw = String(formData.get("raw") ?? "");
+
+  const file = formData.get("file");
+  if (file && typeof file === "object" && "text" in file && typeof file.text === "function") {
+    const text = await file.text();
+    if (text) raw = text;
+    if (!title && "name" in file && typeof file.name === "string") {
+      title = file.name.replace(/\.[^/.]+$/, "");
+    }
+  }
+
+  if (!title) {
+    title = "Latihan Baru";
+  }
+
+  const result = parseImport(raw);
+  if (result.valid.length === 0) {
+    return { error: "Tidak ada soal valid yang ditemukan dalam berkas/teks.", errors: result.errors };
+  }
+
+  const [quiz] = await db
+    .insert(quizzes)
+    .values({ subjectId, title })
+    .returning({ id: quizzes.id });
+
+  for (let i = 0; i < result.valid.length; i++) {
+    const q = result.valid[i];
+    await db.insert(questions).values({
+      quizId: quiz!.id,
+      position: i,
+      body: q.body,
+      options: q.options,
+      answerIndex: q.answerIndex,
+      explanation: q.explanation,
+    });
+  }
+
+  revalidatePath(`/s/${subjectId}`);
+  redirect(`/quiz/${quiz!.id}`);
 }
 
 export async function submitAttempt(quizId: string, formData: FormData) {
