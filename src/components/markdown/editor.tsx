@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, DragEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, ClipboardEvent, DragEvent, useEffect, useRef, useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -118,6 +118,22 @@ export function MarkdownEditor({
     event.target.value = "";
   }
 
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    trackSelection(event.currentTarget);
+
+    const fromItems = Array.from(event.clipboardData.items)
+      .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    const files = fromItems.length > 0
+      ? fromItems
+      : Array.from(event.clipboardData.files).filter((file) => file.type.startsWith("image/"));
+
+    if (files.length === 0) return;
+    event.preventDefault();
+    addFiles(files);
+  }
+
   function handleDragOver(event: DragEvent<HTMLDivElement>) {
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
@@ -207,6 +223,7 @@ export function MarkdownEditor({
             onSelect={(event) => trackSelection(event.currentTarget)}
             onKeyUp={(event) => trackSelection(event.currentTarget)}
             onClick={(event) => trackSelection(event.currentTarget)}
+            onPaste={handlePaste}
             placeholder={placeholder}
             className="min-h-[320px] w-full rounded-lg border border-gray-300 bg-white p-3 font-mono text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-y"
             spellCheck={false}

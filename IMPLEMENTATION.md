@@ -16,7 +16,7 @@ Aturan tetap: tidak mengubah nomor versi tanpa konfirmasi eksplisit. Tidak ada p
 ### 2. Renderer dan Editor
 
 - `src/components/markdown/renderer.tsx`: tambah prop `imageSrcResolver` dan izinkan protokol `upload` pada sanitizer. Tambah override komponen `img` untuk kelas tampilan dan lazy loading.
-- `src/components/markdown/editor.tsx`: tambah tombol sisip gambar, area drop, validasi klien, objek URL sementara, dan penyisipan token di posisi kursor. Teruskan daftar file ke form pembungkus lewat callback.
+- `src/components/markdown/editor.tsx`: tambah tombol sisip gambar, area drop, paste gambar dari clipboard, validasi klien, objek URL sementara, dan penyisipan token di posisi kursor. Teruskan daftar file ke form pembungkus lewat callback.
 
 ### 3. Server Actions dan Form
 
@@ -27,7 +27,7 @@ Aturan tetap: tidak mengubah nomor versi tanpa konfirmasi eksplisit. Tidak ada p
 
 - Unit test untuk parser token, sanitizer alt text, dan ekstraksi nama berkas memakai `node:test`.
 - Jalankan `npx tsc --noEmit` dan `npm run build`.
-- Uji manual di browser untuk sisip via tombol, drag and drop, pratinjau, hapus gambar dari teks, edit ringkasan, dan hapus ringkasan.
+- Uji manual di browser untuk sisip via tombol, drag and drop, clipboard, pratinjau, hapus gambar dari teks, edit ringkasan, dan hapus ringkasan.
 - Periksa isi folder uploads setelah setiap skenario.
 - Commit ke branch `feat/summary-images`, lalu minta arahan sebelum merge atau push.
 

@@ -2,7 +2,7 @@
 
 Tanggal: 30 November 2026
 
-Dokumen ini adalah hasil brainstorming untuk dukungan gambar pada ringkasan materi. Status: desain disetujui, implementasi belum dimulai.
+Dokumen ini adalah hasil brainstorming untuk dukungan gambar pada ringkasan materi. Status: desain disetujui dan implementasi diverifikasi.
 
 ## 1. Understanding Summary
 
@@ -25,16 +25,16 @@ Dokumen ini adalah hasil brainstorming untuk dukungan gambar pada ringkasan mate
 
 ## 3. Component Architecture
 
-- `MarkdownEditor` tetap client component. Ditambah tombol "Sisip Gambar" dan area drop pada textarea. Keduanya memanggil satu handler yang sama.
+- `MarkdownEditor` tetap client component. Ditambah tombol "Sisip Gambar", area drop, dan handler paste gambar dari clipboard pada textarea. Ketiganya memanggil satu handler yang sama.
 - `MarkdownRenderer` tetap dipakai untuk tab pratinjau dan halaman baca. Ditambah prop opsional `imageSrcResolver` untuk memetakan token pratinjau ke URL sementara browser.
 - Token pratinjau berbentuk `![alt](upload:N)`. Schema sanitizer diperluas supaya protokol `upload` tidak dibuang saat pratinjau.
 - Komponen `img` hasil render diberi class `block max-w-full h-auto rounded-lg border border-gray-200`. Gambar pertama langsung dimuat, gambar setelahnya memakai lazy loading.
-- Tidak ada komponen galeri, tidak ada clipboard handler, tidak ada pustaka baru.
+- Tidak ada komponen galeri dan tidak ada pustaka baru. Selain tombol dan drag and drop, gambar juga bisa ditempel dari clipboard.
 - Styling memakai Tailwind CSS v4. Target sentuh minimal 44px, toolbar boleh membungkus, dan tidak boleh ada overflow horizontal pada lebar 360px.
 
 ## 4. Data Flow
 
-1. Pengguna memilih atau melepas file. Klien memeriksa ekstensi dan ukuran, lalu membuat URL sementara dengan `URL.createObjectURL`.
+1. Pengguna memilih, melepas, atau menempel file. Klien memeriksa ekstensi dan ukuran, lalu membuat URL sementara dengan `URL.createObjectURL`.
 2. Alt text diambil dari nama file setelah ekstensi dibuang. Karakter `[`, `]`, dan `\` di-escape supaya Markdown tetap valid.
 3. Editor menyisipkan token di posisi kursor memakai `selectionStart` dan `selectionEnd`.
 4. Saat Simpan, klien mengirim `title`, `content` yang masih berisi token, serta file sebagai `image_0`, `image_1`, dan seterusnya.
@@ -69,7 +69,7 @@ Tidak ada fitur AI, LLM, embedding, atau generative output dalam desain ini. Bag
 |---|---|---|---|
 | 1 | Gambar hanya di ringkasan | Soal dan opsi jawaban | Sesuai arah pengguna |
 | 2 | Unggah lokal | URL eksternal dan base64 | Konsisten dengan self-hosted |
-| 3 | Tombol dan drag and drop | Galeri dan clipboard | Praktis di ponsel dan desktop |
+| 3 | Tombol, drag and drop, dan paste clipboard | Galeri | Praktis di ponsel dan desktop |
 | 4 | Unggah saat ringkasan disimpan | Unggah saat file dipilih | Pratinjau memakai URL browser, file yatim lebih sedikit |
 | 5 | Bersih berkas otomatis | Hapus manual | Tidak menumpuk |
 | 6 | PNG, JPG, WebP, maksimal 2 MB | GIF dan batas 10 MB | Aman dan ringan |
