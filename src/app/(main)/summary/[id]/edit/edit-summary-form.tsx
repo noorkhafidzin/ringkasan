@@ -17,12 +17,18 @@ interface EditSummaryFormProps {
 
 export function EditSummaryForm({ id, subjectId, title, content: initialContent }: EditSummaryFormProps) {
   const [content, setContent] = useState(initialContent);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [error, setError] = useState("");
   const [showDelete, setShowDelete] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleUpdate(formData: FormData) {
+    formData.set("content", content);
+    pendingFiles.forEach((file, index) => formData.append(`image_${index}`, file));
+
     startTransition(async () => {
-      await updateSummary(id, subjectId, formData);
+      const result = await updateSummary(id, subjectId, formData);
+      if (result?.error) setError(result.error);
     });
   }
 
@@ -39,7 +45,18 @@ export function EditSummaryForm({ id, subjectId, title, content: initialContent 
 
         <Input name="title" label="Judul Ringkasan" defaultValue={title} required autoFocus />
 
-        <MarkdownEditor value={content} onChange={setContent} label="Konten" />
+        <MarkdownEditor
+          value={content}
+          onChange={setContent}
+          onFilesChange={setPendingFiles}
+          label="Konten"
+        />
+
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
 
         <div className="flex gap-2">
           <Button

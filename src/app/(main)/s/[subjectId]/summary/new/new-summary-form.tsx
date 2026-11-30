@@ -16,6 +16,7 @@ interface NewSummaryFormProps {
 export function NewSummaryForm({ subjectId, subjectName }: NewSummaryFormProps) {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [step, setStep] = useState<"template" | "edit">("template");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -23,6 +24,7 @@ export function NewSummaryForm({ subjectId, subjectName }: NewSummaryFormProps) 
   function handleSelectTemplate(id: string) {
     const tpl = SUMMARY_TEMPLATES.find((t) => t.id === id);
     setContent(tpl?.content ?? "");
+    setPendingFiles([]);
     setStep("edit");
   }
 
@@ -33,6 +35,7 @@ export function NewSummaryForm({ subjectId, subjectName }: NewSummaryFormProps) 
     try {
       const text = await file.text();
       setContent(text);
+      setPendingFiles([]);
 
       const cleanName = file.name.replace(/\.[^/.]+$/, "");
       const headingMatch = text.match(/^#\s+(.+)$/m);
@@ -47,6 +50,7 @@ export function NewSummaryForm({ subjectId, subjectName }: NewSummaryFormProps) 
   function handleSubmit(formData: FormData) {
     formData.set("title", title);
     formData.set("content", content);
+    pendingFiles.forEach((file, index) => formData.append(`image_${index}`, file));
 
     startTransition(async () => {
       const result = await createSummary(subjectId, formData);
@@ -173,7 +177,12 @@ export function NewSummaryForm({ subjectId, subjectName }: NewSummaryFormProps) 
         autoFocus
       />
 
-      <MarkdownEditor value={content} onChange={setContent} label="Konten Markdown" />
+      <MarkdownEditor
+        value={content}
+        onChange={setContent}
+        onFilesChange={setPendingFiles}
+        label="Konten Markdown"
+      />
 
       {error && <p className="text-sm text-red-600">{error}</p>}
 
