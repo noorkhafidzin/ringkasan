@@ -1,6 +1,6 @@
 {
   "name": "ringkasan",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Website belajar mobile-first: ringkasan materi dan latihan soal, self-hosted.",
   "scripts": {

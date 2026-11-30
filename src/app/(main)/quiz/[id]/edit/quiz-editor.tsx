@@ -320,7 +320,7 @@ Pembahasan: Menurut Hukum II Newton, $\\Sigma F = m \\cdot a$, sehingga $a = \\f
                 <div className="rounded-lg bg-red-50 p-3">
                   <p className="text-xs font-medium text-red-700 mb-1">Error ({importResult.errors.length} blok):</p>
                   {importResult.errors.map((e, i) => (
-                    <p key={i} className="text-xs text-red-600">Baris {e.line}: {e.message} — "{e.block}…"</p>
+                    <p key={i} className="text-xs text-red-600">Baris {e.line}: {e.message} ({e.block}…)</p>
                   ))}
                 </div>
               )}

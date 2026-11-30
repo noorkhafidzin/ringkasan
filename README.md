@@ -1,97 +1,111 @@
-# Website Belajar (Ringkasan & Latihan Soal)
+# Website Belajar (Ringkasan dan Latihan Soal)
 
-Aplikasi mobile-first untuk menyimpan matkul/mapel, ringkasan materi (Markdown + rumus KaTeX), serta set latihan soal pilihan ganda dengan pembahasan per butir dan rekap jawaban. Dirancang *self-hosted*, cepat, dan tanpa dependensi pihak ketiga.
+Versi: 0.1.0
 
-Dibuat sesuai dokumen spesifikasi: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
+Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) serta mengerjakan latihan soal pilihan ganda dengan pembahasan per butir. Seluruh data tersimpan secara mandiri (self-hosted) pada database SQLite lokal tanpa ketergantungan layanan eksternal.
+
+Dokumen perancangan: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
 
 ---
 
-## ✨ Fitur Utama
+## Fitur Utama
 
-- 🔐 **Autentikasi Aman:** Login password tunggal dengan hash scrypt, sesi cookie `httpOnly` + `SameSite=lax`, pembatasan laju percobaan (rate limiting).
-- 📚 **CRUD Matkul/Mapel:** Tambah, ubah nama, dan hapus matkul dengan konfirmasi penghapusan bertingkat (*cascade*).
-- 📝 **Ringkasan Materi:**
+- **Autentikasi Mandiri:** Login dengan verifikasi password hash `scrypt`, sesi tersimpan dalam cookie aman (`httpOnly`, `SameSite=lax`), proteksi rute privat melalui Next.js middleware, dan pembatasan laju percobaan login (*rate limiting*).
+- **Mata Kuliah dan Pelajaran:** Tambah, ubah nama, dan hapus mata kuliah dengan konfirmasi penghapusan berantai (*cascade*) untuk seluruh data terkait.
+- **Ringkasan Materi:**
   - Editor Markdown dengan pratinjau langsung.
-  - Dukungan rumus matematika dan kimia via **KaTeX** (inline `$…$` dan block `$$…$$`).
-  - Template bawaan: *Ringkasan Bab*, *Cornell Notes*, *Istilah & Definisi*, dan *Kosong*.
-  - Tampilan baca dioptimalkan untuk mobile (tabel & rumus dapat digeser horizontal).
-- 🎯 **Set Latihan & Bank Soal:**
-  - Tambah, edit, hapus, duplikat, dan urutkan soal.
-  - Mendukung 2–5 pilihan jawaban per butir, kunci jawaban, dan pembahasan Markdown.
-  - **Import Massal:** Tempel teks berformat `Q: ... A) ... B) ... * Pembahasan: ...` dengan pratinjau error.
-- 📱 **Mode Mengerjakan (Mobile-first):**
-  - Satu soal per layar dengan kartu pilihan ukuran besar (target sentuh > 44px).
-  - Progres navigasi nomor soal di bagian atas.
-  - Jawaban tersimpan otomatis di `sessionStorage` (tahan refresh).
-  - Dialog konfirmasi jika masih ada soal yang belum dijawab saat tombol *Selesai* ditekan.
-- 📊 **Hasil & Pembahasan:**
-  - Halaman skor dengan rincian benar / salah / kosong.
-  - Pembahasan per butir dengan kunci, jawaban pengguna, navigasi Sebelumnya/Berikutnya, dan penjelasan lengkap.
-  - Riwayat percobaan tersimpan dan dapat dibuka kembali kapan saja.
+  - Dukungan penulisan rumus matematika dan kimia KaTeX (inline `$…$` dan block `$$…$$`) dari paket lokal.
+  - Pilihan template materi: Ringkasan Bab, Cornell Notes, Istilah dan Definisi, serta Dokumen Kosong.
+  - Tampilan baca responsif dengan penanganan tabel dan rumus panjang yang dapat digeser horizontal pada layar kecil.
+- **Set Latihan dan Bank Soal:**
+  - Tambah, edit, hapus, duplikat, dan atur posisi soal.
+  - Pilihan ganda fleksibel (2 sampai 5 opsi), kunci jawaban, dan pembahasan Markdown.
+  - Import massal dari format teks `Q: ... A) ... B) ... * Pembahasan: ...` dengan deteksi kesalahan format sebelum disimpan.
+- **Mode Latihan Mobile-First:**
+  - Format satu soal per layar dengan kartu jawaban berukuran sentuh nyaman (minimal 44px).
+  - Urutan soal diacak secara default (*Fisher-Yates shuffle*) dengan opsi toggle jika ingin mengerjakan sesuai urutan asli.
+  - Navigator nomor soal horizontal yang menunjukkan status pengerjaan (terjawab, aktif, belum diisi).
+  - Jawaban tersimpan otomatis pada `sessionStorage` sehingga data tidak hilang saat halaman termuat ulang.
+  - Tombol selesai yang dapat diakses di bagian atas maupun bilah bawah pengerjaan.
+  - Peringatan konfirmasi sebelum mengumpulkan jika masih ada butir soal yang belum terjawab.
+- **Hasil dan Pembahasan:**
+  - Skor instan dengan rekap butir benar, salah, dan kosong.
+  - Halaman pembahasan per butir yang memuat kunci, jawaban terpilih, dan uraian penjelasan.
+  - Urutan pembahasan konsisten dengan urutan acak yang dikerjakan pengguna saat sesi latihan.
+- **Profil dan Analisis Pencapaian:**
+  - Halaman profil pengguna (`/profile`) untuk mengubah nama tampilan, bio singkat, dan target belajar.
+  - Fitur ganti password langsung dari antarmuka aplikasi.
+  - Evaluasi kelulusan latihan dengan standar passing grade minimal 80% benar.
+  - Rekap statistik: tingkat kelulusan, jumlah set lulus, rata-rata skor terbaru, dan total percobaan.
+  - Tombol reset hasil latihan per materi atau reset seluruh riwayat latihan.
+- **Navigasi Utama:**
+  - Bilah navigasi bawah 4 menu: Ringkasan, Latihan, Profile, dan Keluar.
+  - Navigasi bawah otomatis disembunyikan saat pengguna sedang berada dalam mode pengerjaan kuis.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Komponen | Pilihan |
+| Komponen | Spesifikasi |
 |---|---|
-| **Framework** | Next.js 15 (App Router, Server Actions, Standalone) + TypeScript |
-| **Styling** | Tailwind CSS v4 + @tailwindcss/typography |
-| **Database** | SQLite (WAL mode, foreign keys ON) via `better-sqlite3` |
-| **ORM & Migrasi** | Drizzle ORM + `drizzle-kit` |
-| **Validasi** | Zod |
-| **Render Konten** | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` + `rehype-sanitize` |
-| **Ikon** | `lucide-react` |
-| **Deploy** | Docker (Alpine multi-stage, non-root user) + Caddy |
+| Framework | Next.js 15 (App Router, Server Actions, Standalone output) + TypeScript |
+| UI & Styling | Tailwind CSS v4 + @tailwindcss/typography |
+| Database | SQLite (WAL mode, foreign keys ON) via `better-sqlite3` |
+| ORM & Migrasi | Drizzle ORM + `drizzle-kit` |
+| Validasi Data | Zod |
+| Render Markdown | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` + `rehype-sanitize` |
+| Ikon | `lucide-react` |
+| Deployment | Docker (Alpine multi-stage) + Caddy (HTTPS otomatis) |
 
 ---
 
-## 🚀 Memulai (Pengembangan Lokal)
+## Menjalankan di Lingkungan Lokal
 
 ### 1. Prasyarat
-- Node.js 20+ (diuji pada v24)
+- Node.js versi 20 ke atas (direkomendasikan v22 atau v24)
 - npm
 
-### 2. Salin Pengaturan Lingkungan
+### 2. Konfigurasi Lingkungan
+Salin berkas konfigurasi lingkungan:
 ```bash
 cp .env.example .env.local
 ```
 
-Untuk mengubah password masuk, buat hash baru:
+Untuk mengatur password masuk pertama kali:
 ```bash
-npm run hash-password -- "password-baru-kamu"
+npm run hash-password -- "password-pilihanmu"
 ```
-Lalu tempel hasilnya ke variabel `AUTH_PASSWORD_HASH` di file `.env.local`.
+Salin keluaran perintah tersebut ke variabel `AUTH_PASSWORD_HASH` di berkas `.env.local`. Pastikan karakter `$` ditulis sebagai `\$` agar tidak terpotong oleh parser dotenv.
 
-*Default password untuk pengembangan:* `belajar123`
+Password bawaan untuk pengembangan: `belajar123`.
 
-### 3. Terapkan Skema Database & Isi Data Contoh
+### 3. Migrasi Database dan Data Awal
 ```bash
-# Migrasi tabel ke data/app.db
+# Menjalankan migrasi tabel ke data/app.db
 npm run db:migrate
 
-# Seed data contoh (2 matkul, ringkasan KaTeX, 2 set @ 10 soal)
+# Mengisi data contoh awal
 npm run db:seed
 ```
 
-### 4. Jalankan Server Dev
+### 4. Menjalankan Server Pengembangan
 ```bash
 npm run dev
 ```
-Buka browser di [http://localhost:3000](http://localhost:3000).
+Buka peramban pada alamat `http://localhost:3000`.
 
 ---
 
-## 📦 Format Import Soal Massal
+## Format Import Soal Massal
 
-Pada halaman **Kelola Soal** suatu set latihan, klik tombol **Import** dan tempel teks dengan format:
+Pada halaman kelola soal suatu latihan, pilih tombol **Import** lalu masukkan teks dengan pola berikut:
 
 ```text
-Q: Rumus kimia air adalah?
+Q: Rumus kimia dari air adalah?
 A) H2O *
 B) CO2
 C) NaCl
-Pembahasan: Air tersusun dari 2 atom H dan 1 atom O.
+Pembahasan: Air tersusun dari dua atom hidrogen dan satu atom oksigen.
 
 Q: Berapakah hasil dari $2^3$?
 A) 6
@@ -101,54 +115,54 @@ D) 12
 Pembahasan: $2^3 = 2 \times 2 \times 2 = 8$.
 ```
 
-**Aturan:**
-- Setiap butir dipisahkan oleh satu atau lebih baris kosong.
-- Baris pertama wajib berawalan `Q:`.
-- Pilihan berawalan `A)`, `B)`, `C)`, dst. (minimal 2, maksimal 5).
-- Tepat **satu** opsi diberi tanda bintang `*` di akhir sebagai kunci.
-- Bagian `Pembahasan:` bersifat opsional.
+Ketentuan format:
+- Setiap butir soal dipisahkan oleh minimal satu baris kosong.
+- Teks soal diawali dengan label `Q:`.
+- Pilihan jawaban diawali dengan `A)`, `B)`, `C)`, dan seterusnya (minimal 2 pilihan, maksimal 5 pilihan).
+- Tepat satu opsi diberi tanda bintang `*` di akhir baris sebagai kunci jawaban benar.
+- Baris `Pembahasan:` bersifat opsional.
 
 ---
 
-## 🐳 Deployment (Docker & Caddy)
+## Deployment Produksi
 
-### 1. Build & Jalankan via Docker Compose
+### 1. Docker Compose
+Jalankan aplikasi menggunakan Docker Compose:
 ```bash
-# Pastikan .env.local sudah berisi secret dan hash password yang aman
 docker compose up -d --build
 ```
 
-Aplikasi berjalan di port `3000` dengan volume persisten:
-- `./data` → menyimpan file database SQLite (`app.db`).
-- `./uploads` → menyimpan berkas yang diunggah.
+Aplikasi berjalan pada port `3000` dengan volume persisten:
+- `./data`: menyimpan berkas database SQLite (`app.db`).
+- `./uploads`: menyimpan berkas lampiran materi.
 
-### 2. HTTPS Otomatis dengan Caddy
-Gunakan template `Caddyfile` yang disediakan:
+### 2. Reverse Proxy dengan Caddy
+Gunakan konfigurasi berikut pada berkas `Caddyfile`:
 ```caddy
-your-domain.com {
+domain-kamu.com {
   reverse_proxy localhost:3000
 }
 ```
 
 ---
 
-## 💾 Prosedur Backup & Restore
+## Prosedur Pencadangan dan Pemulihan Data
 
 ### Backup
-Jalankan script backup bawaan (menggunakan perintah SQLite `VACUUM INTO` untuk snapshot yang aman dari transaksi bersamaan):
+Jalankan skrip pencadangan bawaan:
 ```bash
 npm run backup
 ```
-File backup disimpan ke direktori `backups/app-YYYY-MM-DDTHH-mm-ss.db` (otomatis mempertahankan 7 backup terakhir).
+Skrip ini memanfaatkan perintah SQLite `VACUUM INTO` untuk menghasilkan snapshot konsisten dari basis data yang sedang aktif. Berkas disimpan di direktori `backups/app-YYYY-MM-DDTHH-mm-ss.db` (otomatis mempertahankan 7 salinan terbaru).
 
-Untuk mengotomatisasi lewat crontab harian (pukul 02:00):
+Contoh cron harian pada pukul 02.00 dini hari:
 ```cron
 0 2 * * * cd /path/to/app && npm run backup >> /var/log/app-backup.log 2>&1
 ```
 
 ### Restore
-1. Hentikan aplikasi: `docker compose down` (atau matikan node process).
-2. Salin file snapshot ke lokasi aktif:
+1. Hentikan aplikasi: `docker compose down` (atau matikan proses node).
+2. Salin berkas backup ke lokasi aktif:
    ```bash
    cp backups/app-2026-11-30T....db data/app.db
    ```
@@ -156,12 +170,20 @@ Untuk mengotomatisasi lewat crontab harian (pukul 02:00):
 
 ---
 
-## ✅ Kriteria Penerimaan MVP (Tervalidasi)
+## Struktur Rute Aplikasi
 
-- [x] **F-01/02/03** Auth via scrypt hash env var, sesi cookie httpOnly, proteksi seluruh rute privat via middleware.
-- [x] **F-10/11/12** CRUD matkul dengan cascade delete seluruh relasi dan tab Ringkasan/Latihan.
-- [x] **F-20/21/22/23** CRUD ringkasan, Markdown + KaTeX, template picker (Cornell, Ringkasan Bab, Istilah, Kosong), tipografi responsif.
-- [x] **F-30/31/32/33/34** CRUD set latihan, kelola soal 2–5 opsi, import massal dari format teks dengan deteksi error, duplikasi soal.
-- [x] **F-40/41/42/43** Player satu soal per layar, penyimpanan sementara di `sessionStorage`, peringatan soal kosong, kalkulasi skor server-side.
-- [x] **F-50/51/52/53** Rekap hasil benar/salah/kosong, ulasan per butir dengan navigasi Sebelumnya/Berikutnya, riwayat percobaan.
-- [x] **Non-Fungsional** Mobile-first UI (>44px touch targets, bottom bar, responsive modal/inputs), WAL mode SQLite, Docker + Caddy deployment ready.
+| Rute | Fungsi |
+|---|---|
+| `/login` | Halaman masuk aplikasi |
+| `/` | Beranda daftar mata kuliah dan materi |
+| `/s/[subjectId]` | Halaman detail mata kuliah (Tab Ringkasan dan Latihan) |
+| `/s/[subjectId]/summary/new` | Pembuatan ringkasan baru dengan pilihan template |
+| `/summary/[id]` | Tampilan baca ringkasan materi |
+| `/summary/[id]/edit` | Editor Markdown ringkasan materi |
+| `/quizzes` | Direktori lengkap seluruh set latihan soal |
+| `/quiz/[id]` | Halaman persiapan latihan, riwayat skor, dan toggle acak soal |
+| `/quiz/[id]/edit` | Editor daftar soal dan formulir import massal |
+| `/quiz/[id]/play` | Mode interaktif pengerjaan latihan soal |
+| `/attempt/[id]` | Rekap skor hasil pengerjaan kuis |
+| `/attempt/[id]/review/[no]` | Pembahasan detail per butir soal |
+| `/profile` | Profil akun, ganti password, dan analisis pencapaian latihan |

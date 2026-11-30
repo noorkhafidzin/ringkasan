@@ -1,26 +1,27 @@
 # PRD: Website Belajar (Ringkasan & Latihan Soal)
 
-Versi 1.0 · Status: Draft · Skema: paling ringkas, self-hosted, pemakaian pribadi
+Versi 0.1 · Status: Diimplementasikan (MVP) · Skema: self-hosted, mobile-first, pemakaian pribadi
 
 ## 1. Ringkasan
 
-Website belajar mobile-first untuk menyimpan beberapa matkul/mapel, ringkasan materi, dan latihan soal. Setiap latihan soal menyediakan halaman pembahasan per butir dan rekap jawaban di akhir. Seluruh data berada di server sendiri tanpa layanan pihak ketiga.
+Website belajar mobile-first untuk mengelola beberapa mata kuliah atau mata pelajaran, mencatat ringkasan materi (Markdown dan KaTeX), serta berlatih soal pilihan ganda. Setiap sesi latihan dilengkapi evaluasi pencapaian (passing grade 80%), pembahasan per butir, dan penyimpanan riwayat hasil. Seluruh data berada di server mandiri tanpa ketergantungan pada layanan pihak ketiga.
 
 ## 2. Tujuan dan Non-Tujuan
 
 **Tujuan**
 
-- Menyimpan banyak matkul/mapel dengan ringkasan dan set soal di masing-masing.
-- CRUD cepat, dibantu template ringkasan dan import soal massal.
-- Mengerjakan latihan di HP dengan nyaman, lalu melihat pembahasan per butir.
-- Data sepenuhnya di server sendiri, backup sederhana.
+- Menyimpan mata kuliah dengan ringkasan materi dan set latihan soal.
+- Membantu pencatatan cepat melalui template ringkasan dan import soal massal.
+- Memberikan pengalaman pengerjaan latihan yang nyaman di layar ponsel, didukung pengacakan soal dan pembahasan detail.
+- Menyediakan analisis pencapaian hasil belajar dengan standar kelulusan passing grade 80%.
+- Menyimpan seluruh data di server lokal dengan pencadangan terstruktur.
 
-**Non-Tujuan (versi 1)**
+**Non-Tujuan (Versi 0.1)**
 
-- Multi-user, registrasi publik, atau fitur sosial.
-- Soal esai/isian dengan penilaian otomatis.
-- Spaced repetition, statistik lanjutan, export PDF.
-- Aplikasi native.
+- Multi-user publik atau registrasi terbuka.
+- Penilaian otomatis untuk soal esai panjang.
+- Algoritma pengulangan berjarak (spaced repetition) kompleks.
+- Aplikasi native Android atau iOS.
 
 ## 3. Pengguna
 
@@ -141,7 +142,7 @@ Pembahasan: Air tersusun dari 2 atom H dan 1 atom O.
 
 ## 10. Model Data
 
-Lima tabel. Opsi jawaban disimpan sebagai JSON di tabel soal.
+Enam tabel SQLite dalam skema database. Opsi jawaban disimpan sebagai JSON di tabel pertanyaan.
 
 | Tabel | Kolom utama |
 | --- | --- |
@@ -149,45 +150,50 @@ Lima tabel. Opsi jawaban disimpan sebagai JSON di tabel soal.
 | summaries | id, subject\_id, title, content (Markdown), created\_at |
 | quizzes | id, subject\_id, title, created\_at |
 | questions | id, quiz\_id, position, body, options (JSON string\[\]), answer\_index, explanation |
-| attempts | id, quiz\_id, answers (JSON {questionId: pilihanIndex}), score, created\_at |
+| attempts | id, quiz\_id, answers (JSON), score, question\_order (JSON string\[\]), created\_at |
+| user_settings | id, display_name, bio, study_target, password_hash, updated_at |
 
 **Aturan**
 
-- Semua relasi memakai `ON DELETE CASCADE`.
-- Skor = jumlah jawaban benar dibagi total soal, dikali 100, dibulatkan.
-- Jika soal diubah atau dihapus setelah ada percobaan, riwayat tetap tampil sebisanya; soal yang hilang ditandai "soal telah dihapus".
-- Multi-user di masa depan: tambah `user_id` di `subjects` saja.
+- Semua relasi anak memakai `ON DELETE CASCADE`.
+- Skor dihitung secara proporsional: jumlah jawaban benar dibagi total soal, dikali 100, lalu dibulatkan.
+- Kriteria kelulusan latihan mengacu pada passing grade minimal 80% benar.
+- Jika urutan soal diacak saat pengerjaan, susunan urutan disimpan pada kolom `question_order` agar nomor soal pada halaman hasil dan pembahasan tetap sama persis dengan yang dikerjakan pengguna.
 
 ## 11. Struktur Halaman dan Route
 
 | Route | Fungsi |
 | --- | --- |
 | `/login` | Halaman masuk |
-| `/` | Daftar matkul (tambah, ubah, hapus) |
-| `/s/[subjectId]` | Detail matkul: tab Ringkasan dan Latihan |
-| `/s/[subjectId]/summary/new` | Pilih template, buat ringkasan |
-| `/summary/[id]` | Baca ringkasan |
-| `/summary/[id]/edit` | Edit ringkasan |
-| `/quiz/[id]` | Detail set: daftar soal, riwayat, tombol Mulai |
+| `/` | Beranda daftar mata kuliah dan materi |
+| `/s/[subjectId]` | Detail mata kuliah: tab Ringkasan dan Latihan |
+| `/s/[subjectId]/summary/new` | Pilih template, buat ringkasan baru |
+| `/summary/[id]` | Baca ringkasan materi |
+| `/summary/[id]/edit` | Edit ringkasan materi |
+| `/quizzes` | Direktori lengkap semua set latihan soal |
+| `/quiz/[id]` | Detail set latihan: daftar soal, riwayat skor, toggle acak soal, dan tombol Mulai |
 | `/quiz/[id]/edit` | Kelola soal dan import massal |
-| `/quiz/[id]/play` | Mengerjakan, satu soal per layar |
-| `/attempt/[id]` | Hasil percobaan |
-| `/attempt/[id]/review/[no]` | Pembahasan per butir |
+| `/quiz/[id]/play` | Mode pengerjaan kuis interaktif |
+| `/attempt/[id]` | Hasil percobaan dan rincian skor |
+| `/attempt/[id]/review/[no]` | Pembahasan detail per butir soal |
+| `/profile` | Profil pengguna, ganti password, dan analisis pencapaian latihan |
 
 ## 12. Alur Pengguna Utama
 
-1. **Membuat materi**: Beranda → tambah matkul → tab Ringkasan → pilih template → tulis → simpan.
-2. **Membuat soal**: tab Latihan → tambah set → tempel soal (import) → cek pratinjau → simpan, atau tambah soal satu per satu.
-3. **Berlatih**: buka set → Mulai → jawab → Selesai → lihat skor.
-4. **Mengulas**: dari hasil, buka pembahasan per butir → telusuri satu per satu.
+1. **Membuat materi**: Beranda -> tambah matkul -> tab Ringkasan -> pilih template -> tulis materi -> simpan.
+2. **Membuat soal**: tab Latihan -> tambah set latihan -> tempel soal (import massal) -> periksa pratinjau -> simpan.
+3. **Berlatih**: buka set latihan -> tentukan opsi acak soal -> Mulai Latihan -> jawab soal -> Selesaikan Latihan -> lihat skor dan evaluasi passing grade.
+4. **Mengulas**: dari halaman hasil latihan, buka pembahasan per butir -> telusuri penjelasan satu per satu.
+5. **Mengevaluasi**: buka menu Profile -> periksa tingkat kelulusan dan rata-rata skor -> reset riwayat latihan jika ingin mengulang dari awal.
 
 ## 13. Panduan UI Mobile
 
-- Bottom navigation: Matkul, dan menu pengaturan/keluar.
-- Aksi utama (tambah) berupa tombol mengambang atau di header.
-- Form dan editor memakai layar penuh di HP; pratinjau berupa tab, bukan berdampingan.
-- Opsi jawaban berupa kartu besar yang mudah disentuh.
-- Tabel dan rumus panjang dapat digulir horizontal.
+- Bilah navigasi bawah 4 menu: Ringkasan, Latihan, Profile, dan Keluar.
+- Navigasi bawah otomatis disembunyikan saat kuis berlangsung untuk mencegah gangguan dan menjaga keterlihatan tombol aksi ujian.
+- Tombol aksi memenuhi kriteria target sentuh minimal 44px x 44px.
+- Form dan editor memakai tata letak penuh pada ponsel.
+- Kartu opsi jawaban berukuran proporsional dan mudah ditekan.
+- Tabel dan rumus KaTeX panjang dapat digulir horizontal secara mandiri.
 
 ## 14. Deployment dan Operasional
 

@@ -75,7 +75,7 @@ export default async function ReviewPage({ params }: Props) {
         >
           {isCorrect && "✓ Jawaban kamu benar!"}
           {isWrong && "✗ Jawaban kamu salah."}
-          {isEmpty && "— Soal tidak dijawab."}
+          {isEmpty && "Soal tidak dijawab."}
         </div>
 
         {/* Question */}

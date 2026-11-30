@@ -1,0 +1,32 @@
+# Catatan Perubahan (Changelog)
+
+Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
+
+## [0.1.0] - 2026-11-30
+
+Rilis perdana aplikasi belajar mobile-first untuk ringkasan materi dan latihan soal mandiri (self-hosted).
+
+### Ditambahkan
+- Modul autentikasi satu pengguna dengan hash password `scrypt`, sesi cookie `httpOnly`, proteksi middleware, dan pembatasan laju percobaan login.
+- Manajemen mata kuliah atau mata pelajaran dengan dukungan penghapusan berantai (*cascade delete*).
+- Editor ringkasan materi berbasis Markdown dan rumus matematika/kimia KaTeX, dilengkapi template bawaan (*Ringkasan Bab*, *Cornell Notes*, *Istilah dan Definisi*, dan *Kosong*).
+- Manajemen set latihan dan butir soal pilihan ganda (2 sampai 5 opsi), kunci jawaban, dan pembahasan Markdown.
+- Fitur import soal massal dari teks dengan validasi format dan pratinjau error.
+- Mode pengerjaan kuis mobile-first satu soal per layar, penyimpanan progres di `sessionStorage`, dan konfirmasi jika ada soal kosong.
+- Pengacakan urutan soal secara default (*Fisher-Yates shuffle*) dengan toggle opsional sebelum mulai latihan.
+- Preservasi urutan soal acak ke basis data (`attempts.question_order`) agar urutan soal pada halaman hasil dan pembahasan per butir tetap konsisten.
+- Halaman profil pengguna (`/profile`) dengan fitur edit profil singkat (nama tampilan, bio, target belajar) dan ganti password.
+- Analisis pencapaian hasil latihan dengan kriteria kelulusan minimal 80% benar, metrik tingkat kelulusan, rata-rata skor, dan total percobaan.
+- Tombol reset riwayat hasil latihan per set latihan dan opsi reset seluruh riwayat latihan.
+- Bilah navigasi bawah 4 menu: Ringkasan, Latihan, Profile, dan Keluar.
+- Navigator nomor soal horizontal dan tombol penyelesaian kuis yang selalu dapat diakses saat mengerjakan soal.
+- Script pencadangan database mandiri (`scripts/backup.mjs`) menggunakan perintah `VACUUM INTO` SQLite.
+
+### Diubah
+- Paket style KaTeX beralih dari tautan CDN eksternal ke bundel lokal (`katex/dist/katex.min.css`) untuk operasional luring dan self-hosted penuh.
+- Bilah navigasi bawah otomatis disembunyikan saat pengguna berada di halaman pengerjaan kuis (`/quiz/[id]/play`) agar tidak menghalangi tombol navigasi ujian.
+- Nilai versi proyek disesuaikan menjadi 0.1.0 pada konfigurasi `package.json`.
+
+### Diperbaiki
+- Perbaikan rendering rumus matematika KaTeX pada teks soal, pilihan ganda, dan pembahasan agar tidak lagi muncul sebagai teks mentah.
+- Perbaikan tombol penyelesaian kuis yang sebelumnya terhalang navigasi utama aplikasi.
