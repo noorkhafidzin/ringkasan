@@ -107,10 +107,14 @@ export function verifyPassword(password: string, customHash?: string | null): bo
 
 export async function startSession(): Promise<void> {
   const store = await cookies();
+  const secure =
+    process.env.SESSION_COOKIE_SECURE === undefined
+      ? process.env.NODE_ENV === "production"
+      : process.env.SESSION_COOKIE_SECURE === "true";
   store.set(SESSION_COOKIE, createToken(), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: Math.floor(SESSION_TTL_MS / 1000),
   });
@@ -133,9 +137,7 @@ export async function requireAuth(nextPath?: string): Promise<void> {
 }
 
 export async function requireAuthForAction(): Promise<void> {
-  if (!(await isAuthenticated())) {
-    throw new Error("Sesi berakhir. Silakan masuk lagi.");
-  }
+  await requireAuth();
 }
 
 /* -------------------------------------------------------------------------- */
