@@ -5,6 +5,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { cn } from "@/lib/utils";
+import { CodeBlock } from "./code-block";
 
 export function getNodeText(node: React.ReactNode): string {
   if (typeof node === "string") return node;
@@ -131,14 +132,7 @@ export function MarkdownRenderer({
                     </table>
                   </div>
                 ),
-                pre: ({ children, ...props }) => (
-                  <pre
-                    className="my-3 max-w-full overflow-x-auto rounded-xl p-3 text-xs leading-relaxed"
-                    {...props}
-                  >
-                    {children}
-                  </pre>
-                ),
+                pre: ({ children, ...props }) => <CodeBlock {...props}>{children}</CodeBlock>,
                 img: (props) => {
                   const { node: _node, ...rest } = props;
                   const src = typeof rest.src === "string" ? rest.src : "";

@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { db } from "@/db";
-import { summaries } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { TopBar } from "@/components/nav/top-bar";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil } from "lucide-react";
-import { MarkdownRenderer } from "@/components/markdown/renderer";
-import { SummaryToc } from "@/components/summary/summary-toc";
+import { summaries, subjects } from "@/db/schema";
+import { eq, asc } from "drizzle-orm";
+import { SummaryReaderView } from "@/components/summary/summary-reader-view";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -28,29 +23,33 @@ export default async function SummaryPage({ params }: Props) {
   const summary = await db.query.summaries.findFirst({ where: eq(summaries.id, id) });
   if (!summary) notFound();
 
+  const [subject, allSummaries] = await Promise.all([
+    db.query.subjects.findFirst({
+      where: eq(subjects.id, summary.subjectId),
+      columns: { id: true, name: true },
+    }),
+    db
+      .select({ id: summaries.id, title: summaries.title, position: summaries.position })
+      .from(summaries)
+      .where(eq(summaries.subjectId, summary.subjectId))
+      .orderBy(asc(summaries.position), asc(summaries.createdAt)),
+  ]);
+
+  const currentIndex = allSummaries.findIndex((s) => s.id === id);
+  const prevSummary = currentIndex > 0 ? allSummaries[currentIndex - 1] : null;
+  const nextSummary =
+    currentIndex >= 0 && currentIndex < allSummaries.length - 1
+      ? allSummaries[currentIndex + 1]
+      : null;
+
   return (
-    <>
-      <TopBar
-        title={summary.title}
-        left={
-          <Link href={`/s/${summary.subjectId}`}>
-            <Button variant="ghost" size="icon-sm" aria-label="Kembali">
-              <ArrowLeft size={18} />
-            </Button>
-          </Link>
-        }
-        right={
-          <Link href={`/summary/${id}/edit`}>
-            <Button variant="ghost" size="icon-sm" aria-label="Edit">
-              <Pencil size={16} />
-            </Button>
-          </Link>
-        }
-      />
-      <article className="mx-auto w-full max-w-2xl min-w-0 overflow-x-hidden p-4 pb-24">
-        <MarkdownRenderer content={summary.content} className="prose-base" />
-      </article>
-      <SummaryToc content={summary.content} />
-    </>
+    <SummaryReaderView
+      summary={summary}
+      subjectName={subject?.name ?? "Mata Kuliah"}
+      prevSummary={prevSummary}
+      nextSummary={nextSummary}
+      chapterIndex={currentIndex >= 0 ? currentIndex + 1 : 1}
+      totalChapters={allSummaries.length}
+    />
   );
 }

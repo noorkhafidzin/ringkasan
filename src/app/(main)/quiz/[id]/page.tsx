@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/db";
-import { quizzes, questions, attempts } from "@/db/schema";
+import { quizzes, questions, attempts, subjects } from "@/db/schema";
 import { eq, asc, desc } from "drizzle-orm";
 import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,11 @@ export default async function QuizDetailPage({ params }: Props) {
   const quiz = await db.query.quizzes.findFirst({ where: eq(quizzes.id, id) });
   if (!quiz) notFound();
 
-  const [questionList, attemptList] = await Promise.all([
+  const [subject, questionList, attemptList] = await Promise.all([
+    db.query.subjects.findFirst({
+      where: eq(subjects.id, quiz.subjectId),
+      columns: { name: true },
+    }),
     db.select().from(questions).where(eq(questions.quizId, id)).orderBy(asc(questions.position)),
     db.select().from(attempts).where(eq(attempts.quizId, id)).orderBy(desc(attempts.createdAt)).limit(20),
   ]);
@@ -42,9 +46,10 @@ export default async function QuizDetailPage({ params }: Props) {
     <>
       <TopBar
         title={quiz.title}
+        subtitle={subject?.name}
         left={
-          <Link href={`/s/${quiz.subjectId}`}>
-            <Button variant="ghost" size="icon-sm" aria-label="Kembali">
+          <Link href={`/s/${quiz.subjectId}?tab=latihan`}>
+            <Button variant="ghost" size="icon-sm" aria-label={`Kembali ke ${subject?.name ?? "Mata Kuliah"}`}>
               <ArrowLeft size={18} />
             </Button>
           </Link>

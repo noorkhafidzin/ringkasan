@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useTransition, ChangeEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Plus,
   FileText,
@@ -45,9 +46,18 @@ interface SubjectTabsProps {
 }
 
 export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps) {
-  const [tab, setTab] = useState<"ringkasan" | "latihan">("ringkasan");
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "latihan" ? "latihan" : "ringkasan";
+  const [tab, setTab] = useState<"ringkasan" | "latihan">(initialTab);
   const [summaryList, setSummaryList] = useState(summaries);
   const [isReorderingSummaries, setIsReorderingSummaries] = useState(false);
+
+  useEffect(() => {
+    const t = searchParams.get("tab");
+    if (t === "latihan" || t === "ringkasan") {
+      setTab(t);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     setSummaryList(summaries);

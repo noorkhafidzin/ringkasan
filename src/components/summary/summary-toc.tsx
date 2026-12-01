@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
-import { List, X, ChevronRight } from "lucide-react";
+import { List, X, ChevronRight, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { slugifyHeading } from "@/components/markdown/renderer";
 
@@ -62,8 +62,21 @@ interface SummaryTocProps {
 export function SummaryToc({ content }: SummaryTocProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   const headings = useMemo(() => parseHeadings(content), [content]);
+
+  // Track scroll position for "Back to top" button
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    function handleScroll() {
+      setShowScrollTop(window.scrollY > 280);
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Track active heading on scroll
   useEffect(() => {
@@ -90,8 +103,9 @@ export function SummaryToc({ content }: SummaryTocProps) {
     return () => observer.disconnect();
   }, [headings]);
 
-  if (headings.length === 0) {
-    return null;
+  function scrollToTop() {
+    setIsOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function scrollToHeading(id: string) {
@@ -102,24 +116,46 @@ export function SummaryToc({ content }: SummaryTocProps) {
     }
   }
 
+  if (headings.length === 0 && !showScrollTop) {
+    return null;
+  }
+
   return (
     <>
-      {/* Floating minimal trigger button on the right */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Buka Daftar Isi Materi"
-        title="Daftar Isi"
-        className={cn(
-          "fixed right-3.5 bottom-20 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white/90 text-gray-700 shadow-md backdrop-blur-md transition-all active:scale-95 hover:bg-white hover:text-gray-900 cursor-pointer",
-          isOpen && "ring-2 ring-primary-500 ring-offset-2",
+      {/* Floating Action Controls on Bottom-Right */}
+      <div className="fixed right-3.5 bottom-20 z-30 flex flex-col items-center gap-2">
+        {/* Floating Scroll to Top Button */}
+        {showScrollTop && (
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Kembali ke paling atas"
+            title="Ke Paling Atas"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/90 bg-white/95 text-gray-600 shadow-md backdrop-blur-md transition-all active:scale-95 hover:bg-white hover:text-primary-600 cursor-pointer animate-in fade-in"
+          >
+            <ArrowUp size={17} />
+          </button>
         )}
-      >
-        <List size={18} />
-      </button>
+
+        {/* Floating TOC Trigger Button */}
+        {headings.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setIsOpen((prev) => !prev)}
+            aria-label="Buka Daftar Isi Materi"
+            title="Daftar Isi"
+            className={cn(
+              "flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white/95 text-gray-700 shadow-md backdrop-blur-md transition-all active:scale-95 hover:bg-white hover:text-gray-900 cursor-pointer",
+              isOpen && "ring-2 ring-primary-500 ring-offset-2",
+            )}
+          >
+            <List size={18} />
+          </button>
+        )}
+      </div>
 
       {/* Floating TOC Popup / Drawer */}
-      {isOpen && (
+      {isOpen && headings.length > 0 && (
         <>
           {/* Backdrop */}
           <div
@@ -148,6 +184,15 @@ export function SummaryToc({ content }: SummaryTocProps) {
 
             {/* List */}
             <nav className="flex flex-col gap-0.5 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={scrollToTop}
+                className="flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-xs text-primary-600 hover:bg-primary-50 font-medium transition-colors cursor-pointer min-h-[34px] border-b border-gray-100 mb-1"
+              >
+                <ArrowUp size={13} />
+                <span>Kembali ke Paling Atas</span>
+              </button>
+
               {headings.map((h) => {
                 const isActive = activeId === h.id;
                 return (

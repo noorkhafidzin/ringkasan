@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -53,17 +54,19 @@ export default async function SubjectPage({ params }: Props) {
         }
       />
       <div className="mx-auto max-w-lg p-4">
-        <SubjectTabs
-          subjectId={subjectId}
-          summaries={summaryList.map((s) => ({
-            ...s,
-            createdAt: s.createdAt.getTime(),
-          }))}
-          quizzes={quizList.map((q) => ({
-            ...q,
-            createdAt: q.createdAt.getTime(),
-          }))}
-        />
+        <Suspense fallback={<div className="p-8 text-center text-sm text-gray-400">Memuat materi...</div>}>
+          <SubjectTabs
+            subjectId={subjectId}
+            summaries={summaryList.map((s) => ({
+              ...s,
+              createdAt: s.createdAt.getTime(),
+            }))}
+            quizzes={quizList.map((q) => ({
+              ...q,
+              createdAt: q.createdAt.getTime(),
+            }))}
+          />
+        </Suspense>
       </div>
     </>
   );
