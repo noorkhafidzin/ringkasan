@@ -7,17 +7,16 @@ import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { cn } from "@/lib/utils";
 
 export interface ReviewQuestionItem {
   no: number;
   id: string;
-  body: string;
-  options: string[];
+  bodyHtml: string;
+  optionsHtml: string[];
   answerIndex: number;
   userAnswer: number | null;
-  explanation: string;
+  explanationHtml: string;
 }
 
 interface ReviewAllViewProps {
@@ -229,13 +228,14 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
               </div>
 
               {/* Question Body */}
-              <div className="text-sm text-gray-900 leading-relaxed">
-                <MarkdownRenderer content={q.body} />
-              </div>
+              <div
+                className="text-sm text-gray-900 leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: q.bodyHtml }}
+              />
 
               {/* Options */}
               <div className="flex flex-col gap-2 pt-1">
-                {q.options.map((opt, i) => {
+                {q.optionsHtml.map((optHtml, i) => {
                   const isAnswer = i === q.answerIndex;
                   const isUserAns = q.userAnswer === i;
 
@@ -260,7 +260,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                         {LETTERS[i]}
                       </span>
                       <div className="flex-1 min-w-0 pt-0.5">
-                        <MarkdownRenderer content={opt} inline />
+                        <div dangerouslySetInnerHTML={{ __html: optHtml }} />
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {isAnswer && (
                             <span className="text-[11px] font-semibold text-green-800 bg-green-100/80 rounded px-1.5 py-0.5">
@@ -287,14 +287,15 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
               </div>
 
               {/* Pembahasan / Explanation */}
-              {q.explanation ? (
+              {q.explanationHtml ? (
                 <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-4">
                   <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1.5">
                     Pembahasan
                   </p>
-                  <div className="text-sm text-gray-800 leading-relaxed">
-                    <MarkdownRenderer content={q.explanation} />
-                  </div>
+                  <div
+                    className="text-sm text-gray-800 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: q.explanationHtml }}
+                  />
                 </div>
               ) : (
                 <div className="rounded-xl bg-gray-50 border border-gray-200 p-3.5 text-xs text-gray-400 italic">

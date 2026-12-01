@@ -3,38 +3,15 @@ import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import rehypeSanitize from "rehype-sanitize";
 import { cn } from "@/lib/utils";
-import { getNodeText, slugifyHeading } from "@/lib/markdown-utils";
+import { getNodeText, markdownWrapperClass, slugifyHeading } from "@/lib/markdown-utils";
+import { sanitizeSchema } from "@/lib/markdown-schema";
 import { CodeBlock } from "./code-block";
 
 export { getNodeText, slugifyHeading, parseHeadings } from "@/lib/markdown-utils";
 export type { TocHeading } from "@/lib/markdown-utils";
 
-
-const sanitizeSchema = {
-  ...defaultSchema,
-  protocols: {
-    ...defaultSchema.protocols,
-    src: [...(defaultSchema.protocols?.src ?? []), "upload"],
-  },
-  attributes: {
-    ...defaultSchema.attributes,
-    // allow KaTeX spans/divs
-    span: [...(defaultSchema.attributes?.span ?? []), "className"],
-    div: [...(defaultSchema.attributes?.div ?? []), "className"],
-    h1: [...(defaultSchema.attributes?.h1 ?? []), "id", "className"],
-    h2: [...(defaultSchema.attributes?.h2 ?? []), "id", "className"],
-    h3: [...(defaultSchema.attributes?.h3 ?? []), "id", "className"],
-    h4: [...(defaultSchema.attributes?.h4 ?? []), "id", "className"],
-    h5: [...(defaultSchema.attributes?.h5 ?? []), "id", "className"],
-    h6: [...(defaultSchema.attributes?.h6 ?? []), "id", "className"],
-    table: [...(defaultSchema.attributes?.table ?? []), "className"],
-    pre: [...(defaultSchema.attributes?.pre ?? []), "className"],
-    code: [...(defaultSchema.attributes?.code ?? []), "className"],
-    "*": [...(defaultSchema.attributes?.["*"] ?? []), "style"],
-  },
-};
 
 interface MarkdownRendererProps {
   content: string;
@@ -53,13 +30,7 @@ export function MarkdownRenderer({
 
   return (
     <div
-      className={cn(
-        "prose prose-sm max-w-none",
-        inline
-          ? "inline-block not-prose align-middle"
-          : "w-full max-w-full min-w-0 overflow-x-hidden break-words [overflow-wrap:anywhere]",
-        className,
-      )}
+      className={cn(markdownWrapperClass(inline), className)}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}

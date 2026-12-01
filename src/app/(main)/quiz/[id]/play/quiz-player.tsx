@@ -5,12 +5,11 @@ import { Button } from "@/components/ui/button";
 import { submitAttempt } from "@/app/actions/quizzes";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Flag } from "lucide-react";
-import { MarkdownRenderer } from "@/components/markdown/renderer";
 
 interface Question {
   id: string;
-  body: string;
-  options: string[];
+  bodyHtml: string;
+  optionsHtml: string[];
 }
 
 interface QuizPlayerProps {
@@ -178,11 +177,11 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
       <main className="flex-1 mx-auto w-full max-w-lg p-4 flex flex-col gap-5 pb-32">
         <div className="rounded-xl bg-white border border-gray-200 shadow-sm p-5">
           <p className="text-xs font-medium text-gray-500 mb-2">Soal {current + 1} dari {total}</p>
-          <MarkdownRenderer content={q.body} />
+          <div dangerouslySetInnerHTML={{ __html: q.bodyHtml }} />
         </div>
 
         <div className="flex flex-col gap-3">
-          {q.options.map((opt, i) => {
+          {q.optionsHtml.map((optHtml, i) => {
             const selected = answers[q.id] === i;
             return (
               <button
@@ -202,9 +201,10 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                 )}>
                   {LETTERS[i]}
                 </span>
-                <div className="flex-1 text-sm text-gray-800">
-                  <MarkdownRenderer content={opt} inline />
-                </div>
+                <div
+                  className="flex-1 text-sm text-gray-800"
+                  dangerouslySetInnerHTML={{ __html: optHtml }}
+                />
               </button>
             );
           })}

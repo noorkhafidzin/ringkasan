@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { quizzes, questions } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { QuizPlayer } from "./quiz-player";
+import { markdownToHtml } from "@/lib/markdown-html";
 
 export const metadata: Metadata = { title: "Mengerjakan Latihan" };
 
@@ -29,16 +30,22 @@ export default async function QuizPlayPage({ params, searchParams }: Props) {
 
   if (questionList.length === 0) redirect(`/quiz/${id}`);
 
+  const preparedQuestions = await Promise.all(
+    questionList.map(async (q) => ({
+      id: q.id,
+      bodyHtml: await markdownToHtml(q.body),
+      optionsHtml: await Promise.all(
+        (q.options as string[]).map((opt) => markdownToHtml(opt, { inline: true })),
+      ),
+    })),
+  );
+
   return (
     <QuizPlayer
       quizId={id}
       quizTitle={quiz.title}
       shuffle={shuffle}
-      questions={questionList.map((q) => ({
-        id: q.id,
-        body: q.body,
-        options: q.options as string[],
-      }))}
+      questions={preparedQuestions}
     />
   );
 }

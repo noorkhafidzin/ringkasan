@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { attempts, questions, quizzes } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { ReviewAllView, type ReviewQuestionItem } from "./review-all-view";
+import { markdownToHtml } from "@/lib/markdown-html";
 
 export const metadata: Metadata = { title: "Pembahasan Lengkap" };
 
@@ -37,15 +38,19 @@ export default async function FullReviewPage({ params }: Props) {
 
   const ansMap = (attempt.answers as Record<string, number | null>) ?? {};
 
-  const items: ReviewQuestionItem[] = questionList.map((q, idx) => ({
-    no: idx + 1,
-    id: q.id,
-    body: q.body,
-    options: q.options as string[],
-    answerIndex: q.answerIndex,
-    userAnswer: ansMap[q.id] ?? null,
-    explanation: q.explanation ?? "",
-  }));
+  const items: ReviewQuestionItem[] = await Promise.all(
+    questionList.map(async (q, idx) => ({
+      no: idx + 1,
+      id: q.id,
+      bodyHtml: await markdownToHtml(q.body),
+      optionsHtml: await Promise.all(
+        (q.options as string[]).map((opt) => markdownToHtml(opt, { inline: true })),
+      ),
+      answerIndex: q.answerIndex,
+      userAnswer: ansMap[q.id] ?? null,
+      explanationHtml: await markdownToHtml(q.explanation ?? ""),
+    })),
+  );
 
   return (
     <ReviewAllView
