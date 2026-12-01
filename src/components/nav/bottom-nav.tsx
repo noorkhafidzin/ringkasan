@@ -18,7 +18,10 @@ export function BottomNav() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    function handleScroll() {
+    let frame = 0;
+
+    function evaluate() {
+      frame = 0;
       const currentY = window.scrollY;
       const diff = currentY - lastScrollY.current;
 
@@ -40,8 +43,16 @@ export function BottomNav() {
       lastScrollY.current = currentY;
     }
 
+    function handleScroll() {
+      if (frame) return;
+      frame = requestAnimationFrame(evaluate);
+    }
+
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
   if (isHidden) {
@@ -88,7 +99,7 @@ export function BottomNav() {
     <nav
       aria-label="Navigasi Utama"
       className={cn(
-        "fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ease-out select-none",
+        "fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 transition-[width] duration-300 ease-out select-none",
         isCollapsed
           ? "w-auto max-w-[180px]"
           : "w-[calc(100%-1.75rem)] max-w-sm sm:max-w-md",
@@ -96,7 +107,7 @@ export function BottomNav() {
     >
       <div
         className={cn(
-          "rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-lg shadow-gray-900/5 transition-all duration-300",
+          "rounded-full bg-white border border-gray-200/90 shadow-lg shadow-gray-900/5 transition-all duration-300",
           isCollapsed ? "px-3 py-1" : "px-2 py-1",
         )}
       >

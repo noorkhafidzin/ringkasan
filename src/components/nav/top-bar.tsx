@@ -6,14 +6,15 @@ interface TopBarProps {
   left?: React.ReactNode;
   right?: React.ReactNode;
   className?: string;
-  progress?: number;
+  /** Optional progress element (e.g. <ReadingProgress />) pinned to the bottom edge. */
+  progress?: React.ReactNode;
 }
 
 export function TopBar({ title, subtitle, left, right, className, progress }: TopBarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-14 items-center border-b border-gray-200/90 bg-white/95 px-3.5 sm:px-4 backdrop-blur-md transition-shadow",
+        "sticky top-0 z-30 flex h-14 items-center border-b border-gray-200/90 bg-white/95 px-3.5 sm:px-4 transition-shadow",
         className,
       )}
     >
@@ -32,14 +33,7 @@ export function TopBar({ title, subtitle, left, right, className, progress }: To
         {right}
       </div>
 
-      {progress !== undefined && (
-        <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-gray-100 overflow-hidden">
-          <div
-            className="h-full bg-primary-600 transition-[width] duration-150 ease-out"
-            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-          />
-        </div>
-      )}
+      {progress}
     </header>
   );
 }

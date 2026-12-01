@@ -17,7 +17,8 @@
 
 /* Prevent horizontal canvas scrolling leakage without breaking sticky positioning */
 html {
-  scroll-behavior: smooth;
+  /* No global smooth scrolling: it also animates Next.js' scroll-to-top on
+     navigation, which feels laggy. Components that want it opt in explicitly. */
   overflow-x: clip;
 }
 

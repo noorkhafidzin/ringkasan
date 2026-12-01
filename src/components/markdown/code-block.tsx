@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { getNodeText } from "./renderer";
+import { getNodeText } from "@/lib/markdown-utils";
 
 export function CodeBlock({ children, ...props }: React.ComponentPropsWithoutRef<"pre">) {
   const [copied, setCopied] = useState(false);

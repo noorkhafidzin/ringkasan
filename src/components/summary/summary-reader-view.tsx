@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Pencil, Clock, BookOpen, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { TopBar } from "@/components/nav/top-bar";
@@ -8,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { SummaryToc } from "./summary-toc";
+import { ReadingProgress } from "./reading-progress";
 import { formatDate } from "@/lib/utils";
+import { parseHeadings } from "@/lib/markdown-utils";
 
 interface SummaryNavData {
   id: string;
@@ -30,6 +29,11 @@ interface SummaryReaderViewProps {
   totalChapters: number;
 }
 
+/**
+ * Server component: the markdown pipeline (react-markdown, remark, rehype-katex)
+ * and the article body stay on the server, so the phone only downloads and
+ * hydrates the small interactive widgets (progress bar + table of contents).
+ */
 export function SummaryReaderView({
   summary,
   subjectName,
@@ -38,39 +42,16 @@ export function SummaryReaderView({
   chapterIndex,
   totalChapters,
 }: SummaryReaderViewProps) {
-  const [progress, setProgress] = useState(0);
-
-  // Realtime reading progress calculation
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    function handleScroll() {
-      const scrollY = window.scrollY;
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll <= 0) {
-        setProgress(100);
-        return;
-      }
-      const pct = Math.min(100, Math.max(0, (scrollY / totalScroll) * 100));
-      setProgress(Math.round(pct));
-    }
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Calculate estimated reading time
+  const headings = parseHeadings(summary.content);
   const wordCount = summary.content.trim() ? summary.content.trim().split(/\s+/).length : 0;
   const readMinutes = Math.max(1, Math.ceil(wordCount / 180));
 
   return (
     <>
-      {/* Sticky TopBar with continuous reading progress and clear breadcrumb */}
       <TopBar
         title={summary.title}
         subtitle={subjectName}
-        progress={progress}
+        progress={<ReadingProgress />}
         left={
           <Link href={`/s/${summary.subjectId}`}>
             <Button variant="ghost" size="icon-sm" aria-label={`Kembali ke ${subjectName}`}>
@@ -187,7 +168,7 @@ export function SummaryReaderView({
       </article>
 
       {/* Floating TOC & Scroll to Top Widget */}
-      <SummaryToc content={summary.content} />
+      <SummaryToc headings={headings} />
     </>
   );
 }

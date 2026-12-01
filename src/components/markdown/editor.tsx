@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, ClipboardEvent, DragEvent, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ImagePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -9,7 +10,16 @@ import {
   MAX_IMAGES_PER_SUMMARY,
   buildImageToken,
 } from "@/lib/image-tokens";
-import { MarkdownRenderer } from "./renderer";
+
+// Preview is only mounted after the user switches tabs, so keep the whole
+// markdown pipeline out of the editor's initial bundle.
+const MarkdownRenderer = dynamic(
+  () => import("./renderer").then((mod) => ({ default: mod.MarkdownRenderer })),
+  {
+    ssr: false,
+    loading: () => <div className="h-32 animate-pulse rounded-lg bg-gray-100" aria-hidden="true" />,
+  },
+);
 
 interface MarkdownEditorProps {
   value: string;

@@ -5,27 +5,12 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { cn } from "@/lib/utils";
+import { getNodeText, slugifyHeading } from "@/lib/markdown-utils";
 import { CodeBlock } from "./code-block";
 
-export function getNodeText(node: React.ReactNode): string {
-  if (typeof node === "string") return node;
-  if (typeof node === "number") return String(node);
-  if (!node) return "";
-  if (Array.isArray(node)) return node.map(getNodeText).join("");
-  if (typeof node === "object" && "props" in node) {
-    return getNodeText((node as { props: { children?: React.ReactNode } }).props.children);
-  }
-  return "";
-}
+export { getNodeText, slugifyHeading, parseHeadings } from "@/lib/markdown-utils";
+export type { TocHeading } from "@/lib/markdown-utils";
 
-export function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/<[^>]*>/g, "")
-    .replace(/[^\w\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-");
-}
 
 const sanitizeSchema = {
   ...defaultSchema,

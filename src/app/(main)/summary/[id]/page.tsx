@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { summaries, subjects } from "@/db/schema";
@@ -9,18 +10,20 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+// Shared between generateMetadata and the page: one query instead of two.
+const getSummary = cache(async (id: string) => {
+  return db.query.summaries.findFirst({ where: eq(summaries.id, id) });
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const s = await db.query.summaries.findFirst({
-    where: eq(summaries.id, id),
-    columns: { title: true },
-  });
+  const s = await getSummary(id);
   return { title: s?.title ?? "Ringkasan" };
 }
 
 export default async function SummaryPage({ params }: Props) {
   const { id } = await params;
-  const summary = await db.query.summaries.findFirst({ where: eq(summaries.id, id) });
+  const summary = await getSummary(id);
   if (!summary) notFound();
 
   const [subject, allSummaries] = await Promise.all([
@@ -36,10 +39,10 @@ export default async function SummaryPage({ params }: Props) {
   ]);
 
   const currentIndex = allSummaries.findIndex((s) => s.id === id);
-  const prevSummary = currentIndex > 0 ? allSummaries[currentIndex - 1] : null;
+  const prevSummary = currentIndex > 0 ? allSummaries[currentIndex - 1]! : null;
   const nextSummary =
     currentIndex >= 0 && currentIndex < allSummaries.length - 1
-      ? allSummaries[currentIndex + 1]
+      ? allSummaries[currentIndex + 1]!
       : null;
 
   return (

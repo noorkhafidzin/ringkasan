@@ -1,81 +1,47 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { List, X, ChevronRight, ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { slugifyHeading } from "@/components/markdown/renderer";
-
-export interface TocHeading {
-  id: string;
-  text: string;
-  level: number;
-}
-
-export function parseHeadings(content: string): TocHeading[] {
-  const headings: TocHeading[] = [];
-  const lines = content.split("\n");
-  const seen = new Map<string, number>();
-
-  let inCodeBlock = false;
-
-  for (const line of lines) {
-    if (line.trim().startsWith("```")) {
-      inCodeBlock = !inCodeBlock;
-      continue;
-    }
-    if (inCodeBlock) continue;
-
-    const match = line.match(/^(#{1,4})\s+(.+)$/);
-    if (match) {
-      const level = match[1].length;
-      const rawText = match[2].trim();
-      const cleanText = rawText
-        .replace(/\*\*(.*?)\*\*/g, "$1")
-        .replace(/\*(.*?)\*/g, "$1")
-        .replace(/`(.*?)`/g, "$1")
-        .replace(/\$(.*?)\$/g, "$1")
-        .trim();
-
-      const baseSlug = slugifyHeading(cleanText) || `heading-${headings.length + 1}`;
-      let slug = baseSlug;
-      const count = seen.get(baseSlug) ?? 0;
-      if (count > 0) {
-        slug = `${baseSlug}-${count}`;
-      }
-      seen.set(baseSlug, count + 1);
-
-      headings.push({
-        id: slug,
-        text: cleanText,
-        level,
-      });
-    }
-  }
-
-  return headings;
-}
+import type { TocHeading } from "@/lib/markdown-utils";
 
 interface SummaryTocProps {
-  content: string;
+  headings: TocHeading[];
 }
 
-export function SummaryToc({ content }: SummaryTocProps) {
+export function SummaryToc({ headings }: SummaryTocProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>("");
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const showScrollTopRef = useRef(false);
 
-  const headings = useMemo(() => parseHeadings(content), [content]);
-
-  // Track scroll position for "Back to top" button
+  // Track scroll position for the "back to top" button (rAF-throttled, one state flip).
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    function handleScroll() {
-      setShowScrollTop(window.scrollY > 280);
-    }
+    let frame = 0;
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const update = () => {
+      frame = 0;
+      const next = window.scrollY > 280;
+      if (next !== showScrollTopRef.current) {
+        showScrollTopRef.current = next;
+        setShowScrollTop(next);
+      }
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
   }, []);
 
   // Track active heading on scroll
@@ -131,7 +97,7 @@ export function SummaryToc({ content }: SummaryTocProps) {
             onClick={scrollToTop}
             aria-label="Kembali ke paling atas"
             title="Ke Paling Atas"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/90 bg-white/95 text-gray-600 shadow-md backdrop-blur-md transition-all active:scale-95 hover:bg-white hover:text-primary-600 cursor-pointer animate-in fade-in"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-600 shadow-md transition-transform active:scale-95 hover:text-primary-600 cursor-pointer"
           >
             <ArrowUp size={17} />
           </button>
@@ -145,7 +111,7 @@ export function SummaryToc({ content }: SummaryTocProps) {
             aria-label="Buka Daftar Isi Materi"
             title="Daftar Isi"
             className={cn(
-              "flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white/95 text-gray-700 shadow-md backdrop-blur-md transition-all active:scale-95 hover:bg-white hover:text-gray-900 cursor-pointer",
+              "flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-700 shadow-md transition-transform active:scale-95 hover:text-gray-900 cursor-pointer",
               isOpen && "ring-2 ring-primary-500 ring-offset-2",
             )}
           >
@@ -159,12 +125,12 @@ export function SummaryToc({ content }: SummaryTocProps) {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-40 bg-black/20 backdrop-blur-2xs transition-opacity"
+            className="fixed inset-0 z-40 bg-black/20"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Floating Card */}
-          <div className="fixed right-3.5 bottom-20 z-50 flex w-72 max-w-[calc(100vw-2rem)] max-h-[65vh] flex-col rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xl transition-all">
+          <div className="fixed right-3.5 bottom-20 z-50 flex w-72 max-w-[calc(100vw-2rem)] max-h-[65vh] flex-col rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xl">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-2">
               <div className="flex items-center gap-1.5">
