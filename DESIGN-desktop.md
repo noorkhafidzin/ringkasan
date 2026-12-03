@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui. Fase 1 (shell dan navigasi) dan Fase 2 (lebar halaman) selesai dan terverifikasi. Fase 3 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), dan Fase 3 (reader dan rail TOC) selesai dan terverifikasi. Fase 4 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
 
 ## 1. Understanding Summary
 
@@ -56,7 +56,7 @@ Status: desain disetujui. Fase 1 (shell dan navigasi) dan Fase 2 (lebar halaman)
 - `summary-toc.tsx`: satu komponen merender dua varian dari state yang sama.
   - Rail: `hidden xl:block sticky top-20`, daftar heading dengan penanda aktif, `max-height: calc(100vh - 6rem)`, scroll internal.
   - Floating: pembungkus yang ada diberi `xl:hidden`.
-  - Observer `IntersectionObserver` tetap satu, sehingga tidak ada dua pengamat berjalan bersamaan.
+  - Pelacak heading aktif memakai satu listener scroll ber-throttle `requestAnimationFrame`, bukan observer per heading. Ini memilih heading terakhir yang sudah melewati 96px dari atas, jadi penanda tetap benar saat halaman mencapai dasar dan tidak bisa digulir lagi.
   - Tombol rail memakai `aria-current` untuk heading aktif dan menghormati `prefers-reduced-motion` saat `scrollIntoView`.
 - Meta card dan navigasi bab tetap seperti sekarang, hanya mengikuti lebar grid.
 
@@ -89,7 +89,7 @@ Tidak ada alur data baru.
 3. Halaman tetap mengambil data di server seperti sekarang.
 4. Quiz tetap menyimpan jawaban di `sessionStorage` dan mengirim lewat `submitAttempt`.
 5. Review tetap memakai data attempt dan urutan soal yang tersimpan.
-6. Rail TOC memakai heading hasil `parseHeadings` dan `IntersectionObserver` yang sudah ada.
+6. Rail TOC memakai heading hasil `parseHeadings` dan satu pelacak scroll yang sama dengan floating TOC.
 
 ## 5. AI Features
 
@@ -114,7 +114,7 @@ Tidak ada fitur AI dalam desain ini.
 | 2 | Sidebar tampil di semua halaman kecuali quiz dan review | Selalu tampil atau hanya halaman hub | Halaman fokus butuh lebar dan perhatian penuh |
 | 3 | Sidebar statis berisi tiga item | Tambah daftar matkul atau ringkasan terbaru | Cukup untuk navigasi, tanpa query tambahan di layout |
 | 4 | Breakpoint sidebar `md`, panel soal `lg`, rail TOC `xl` | Semua di `lg` | Mencegah tiga kolom di layar 1024 dan 768 |
-| 5 | Rail TOC memakai observer yang sama dengan floating TOC | Dua komponen dengan observer terpisah | Satu sumber state, tanpa kerja ganda saat scroll |
+| 5 | Rail dan floating TOC memakai satu pelacak scroll | Dua komponen dengan observer terpisah | Satu sumber state, tanpa kerja ganda, dan tetap akurat di dasar halaman |
 | 6 | Quiz dan review memakai panel kanan, bukan sidebar | Sidebar tetap tampil | Fokus pengerjaan soal lebih penting daripada navigasi global |
 | 7 | Form dan editor tetap satu kolom | Pratinjau berdampingan | Menghindari perubahan alur authoring di luar lingkup |
 | 8 | Top bar dibatasi `max-w-5xl` | Full width atau per halaman | Menjaga judul sejajar dengan kontainer terlebar |
@@ -134,11 +134,12 @@ Tidak ada fitur AI dalam desain ini.
 | Judul top bar tidak sejajar dengan kontainer halaman | `TopBar` memakai `contentClassName` yang sama dengan kontainer, dan padding dipindah ke baris dalam | Selesai di Fase 2 |
 | Sidebar 240px menyisakan 528px di viewport 768 | Sidebar 224px di `md`, 240px hanya di `lg`; padding konten mengikuti | Mitigasi siap di Fase 1 |
 | Deteksi immersive salah tangkap rute lain | `isImmersivePath()` memakai regex eksplisit untuk `/quiz/:id/play` dan `/attempt/:id/review` | Mitigasi siap di Fase 1 |
-| Reader 1024 sampai 1279 tanpa rail TOC terasa terlalu lebar | Artikel tetap dibatasi `max-w-2xl` sampai `xl` | Mitigasi siap di Fase 3 |
+| Reader 1024 sampai 1279 tanpa rail TOC terasa terlalu lebar | Artikel tetap dibatasi `max-w-2xl` sampai `xl` | Selesai di Fase 3 |
 | `AppShell` client membungkus halaman dan berisiko menyeret data fetching | `AppShell` tidak melakukan fetch dan tidak menerima data; `children` tetap server component yang dikirim sebagai prop | Mitigasi siap di Fase 1 |
 | Dua kolom daftar matkul terlalu sempit di viewport 768 | Grid dua kolom baru aktif di `lg`; pada `md` kartu tetap satu kolom | Selesai di Fase 2 |
 | Bottom nav bisa muncul di tablet atau saat rotasi | `md:hidden` pada elemen `nav`, diuji pada 768 dan 1024 px serta rotasi | Verifikasi di Fase 6 |
-| Rail TOC memakai observer ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Mitigasi siap di Fase 3 |
+| Rail dan floating TOC memakai pelacak ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Selesai di Fase 3 |
+| Penanda heading aktif basi saat halaman mencapai dasar | Pelacak scroll memilih heading terakhir di atas 96px, bukan intersection band | Selesai di Fase 3 |
 
 ## 9. Implementation Plan
 
@@ -164,6 +165,7 @@ Tidak ada fitur AI dalam desain ini.
 1. Ubah wrapper `summary-reader-view.tsx` menjadi grid dua kolom di `xl`.
 2. Perluas `summary-toc.tsx` agar merender rail desktop dan floating mobile dari satu state.
 3. Tambah `aria-current`, batas tinggi rail, dan dukungan `prefers-reduced-motion`.
+4. Samakan `contentClassName` TopBar dengan lebar kontainer `xl:max-w-5xl`.
 
 ### Fase 4: Quiz player
 
@@ -205,8 +207,8 @@ Tidak ada fitur AI dalam desain ini.
 - [x] Kontainer halaman melebar di `md` dan judul top bar sejajar dengan kontainer.
 - [x] Daftar matkul dua kolom di `lg` dan kartu metrik profile empat kolom di `lg`.
 - [x] Label jumlah di beranda berbunyi "N Ringkasan".
-- [ ] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
-- [ ] Floating TOC tetap berfungsi di bawah 1280px.
+- [x] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
+- [x] Floating TOC tetap berfungsi di bawah 1280px.
 - [ ] Quiz dan review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
 - [x] Semua surface baru punya varian dark mode yang terbaca.
 - [x] Target sentuh mobile tetap minimal 44px.
