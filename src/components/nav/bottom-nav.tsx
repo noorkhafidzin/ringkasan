@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ListChecks, User, LogOut, ChevronUp } from "lucide-react";
+import { LogOut, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/app/actions/auth";
+import { getNavItems, isImmersivePath } from "./nav-items";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -13,7 +14,7 @@ export function BottomNav() {
   const lastScrollY = useRef(0);
 
   // Sembunyikan navigasi bawah saat sedang dalam mode pengerjaan kuis atau pembahasan penuh
-  const isHidden = pathname.includes("/play") || pathname.includes("/review");
+  const isHidden = isImmersivePath(pathname);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -59,38 +60,7 @@ export function BottomNav() {
     return null;
   }
 
-  const isRingkasanActive =
-    pathname === "/" ||
-    pathname.startsWith("/s/") ||
-    pathname.startsWith("/summary/");
-
-  const isLatihanActive =
-    pathname === "/quizzes" ||
-    pathname.startsWith("/quiz/") ||
-    pathname.startsWith("/attempt/");
-
-  const isProfileActive = pathname.startsWith("/profile");
-
-  const navLinks = [
-    {
-      href: "/",
-      label: "Ringkasan",
-      icon: BookOpen,
-      active: isRingkasanActive,
-    },
-    {
-      href: "/quizzes",
-      label: "Latihan",
-      icon: ListChecks,
-      active: isLatihanActive,
-    },
-    {
-      href: "/profile",
-      label: "Profile",
-      icon: User,
-      active: isProfileActive,
-    },
-  ];
+  const navLinks = getNavItems(pathname);
 
   const activeLink = navLinks.find((l) => l.active) ?? navLinks[0]!;
   const ActiveIcon = activeLink.icon;
@@ -99,7 +69,7 @@ export function BottomNav() {
     <nav
       aria-label="Navigasi Utama"
       className={cn(
-        "fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 transition-[width] duration-300 ease-out select-none",
+        "fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 md:hidden transition-[width] duration-300 ease-out select-none",
         isCollapsed
           ? "w-auto max-w-[180px]"
           : "w-[calc(100%-1.75rem)] max-w-sm sm:max-w-md",

@@ -6,11 +6,21 @@ interface TopBarProps {
   left?: React.ReactNode;
   right?: React.ReactNode;
   className?: string;
+  /** Width of the inner row, so titles line up with the page container below. */
+  contentClassName?: string;
   /** Optional progress element (e.g. <ReadingProgress />) pinned to the bottom edge. */
   progress?: React.ReactNode;
 }
 
-export function TopBar({ title, subtitle, left, right, className, progress }: TopBarProps) {
+export function TopBar({
+  title,
+  subtitle,
+  left,
+  right,
+  className,
+  contentClassName,
+  progress,
+}: TopBarProps) {
   return (
     <header
       className={cn(
@@ -18,7 +28,7 @@ export function TopBar({ title, subtitle, left, right, className, progress }: To
         className,
       )}
     >
-      <div className="flex flex-1 min-w-0 items-center gap-2">
+      <div className={cn("mx-auto flex w-full max-w-5xl flex-1 min-w-0 items-center gap-2", contentClassName)}>
         {left}
         <div className="flex-1 min-w-0">
           {subtitle && (

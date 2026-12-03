@@ -1,0 +1,207 @@
+# Ringkasan - Design Document: Tampilan Desktop
+
+Tanggal: 3 Desember 2026
+
+Status: desain disetujui. Fase 1 (shell dan navigasi) selesai dan terverifikasi. Fase 2 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+
+## 1. Understanding Summary
+
+- Yang dibangun: lapisan layout desktop berupa app shell dengan sidebar navigasi statis, konten yang memakai lebar layar, reader dua kolom dengan rail daftar isi, serta panel soal permanen di halaman quiz dan pembahasan.
+- Alasan: seluruh halaman saat ini terkunci pada `max-w-lg` atau `max-w-2xl` di tengah layar dengan bottom nav bergaya ponsel, sehingga desktop terasa seperti aplikasi mobile yang diperbesar.
+- Pengguna: satu pengguna self-hosted yang membaca ringkasan dan mengerjakan latihan dari laptop maupun ponsel.
+- Batas teknis: Next.js 15 App Router (RSC dan Server Actions), React 19, Tailwind CSS v4, SQLite dengan Drizzle. Tidak ada perubahan skema database, tidak ada dependency baru, dan tidak ada perubahan alur data.
+- Bukan tujuan: redesign visual total, multi-user atau admin panel, aplikasi native atau PWA baru, pencarian global, command palette, sidebar yang bisa di-collapse, dan perubahan versi.
+- Prinsip: mobile tetap utuh. Semua perilaku desktop ditambahkan lewat breakpoint `md`, `lg`, dan `xl`, tanpa mengubah DOM atau interaksi mobile yang sudah ada.
+
+## 2. Technical Architecture
+
+- Rendering: tetap React Server Components. Shell hanya menentukan chrome, bukan data. Tidak ada PPR, SSG, atau perubahan strategi render.
+- Mutasi data: tidak berubah. Semua Server Actions yang ada dipakai apa adanya.
+- State: server-first. State klien baru hanya `usePathname` pada shell dan sidebar, ditambah state TOC yang sudah ada.
+- Database dan ORM: tidak berubah. Tidak ada migrasi Drizzle.
+- Auth: tidak berubah. `requireAuth` tetap di layout `(main)`.
+- Hosting: tidak berubah.
+- Breakpoint:
+  - `< 768px` mobile: bottom nav, floating TOC, strip nomor horizontal, bilah aksi bawah.
+  - `768px` ke atas: sidebar tampil, bottom nav disembunyikan.
+  - `1024px` ke atas: panel kanan quiz dan review tampil.
+  - `1280px` ke atas: rail TOC reader tampil.
+- Keputusan breakpoint dibuat bertahap supaya layar 768 dan 1024 tidak dipaksa memuat tiga kolom sekaligus.
+
+## 3. Component Architecture
+
+### Shell dan navigasi
+
+- `src/components/nav/nav-items.ts` (baru): fungsi murni `getNavItems(pathname)` yang mengembalikan tiga item (Ringkasan, Latihan, Profile) beserta status aktif. Logika dipindahkan dari `bottom-nav.tsx` agar sidebar dan bottom nav tidak punya dua sumber kebenaran.
+- `src/components/nav/sidebar.tsx` (baru, client): `aside` fixed selebar 240px, `hidden md:flex`, berisi logo, nama aplikasi, tiga link dengan `aria-current="page"`, dan tombol Keluar di bagian bawah. Semua surface memakai varian `dark:`.
+- `src/components/nav/app-shell.tsx` (baru, client): membaca `usePathname`, mendeteksi rute immersive (`/play` dan `/review`), lalu merender skip link, sidebar, `<main id="content">`, dan bottom nav. `children` tetap server component yang dikirim sebagai prop.
+- `src/app/(main)/layout.tsx`: tetap server component, cukup `requireAuth()` lalu membungkus `children` dengan `AppShell`.
+- Padding konten: `md:pl-60` hanya diterapkan ketika rute bukan immersive, sehingga quiz dan review tetap memakai lebar penuh.
+- `bottom-nav.tsx`: tambah `md:hidden` pada elemen `nav`. Perilaku collapse, scroll, dan sembunyi di rute immersive tidak diubah.
+- Skip link: `href="#content"`, tersembunyi secara visual sampai menerima fokus keyboard.
+
+### Lebar halaman
+
+- Home, daftar matkul, daftar latihan, detail quiz, dan profile: `max-w-lg md:max-w-3xl`.
+- Detail attempt: `max-w-lg md:max-w-2xl` karena isinya ringkasan skor, bukan bacaan panjang.
+- Form ringkasan baru dan edit: `max-w-2xl md:max-w-3xl`.
+- Daftar matkul: `md:grid md:grid-cols-2 md:gap-3`, kartu tetap satu komponen.
+- Kartu metrik profile: `lg:grid-cols-4` untuk empat metrik yang sudah ada. Angka dan label tidak berubah.
+- Form dan editor tetap satu kolom. Pratinjau berdampingan tidak masuk lingkup ini.
+
+### Reader ringkasan
+
+- `summary-reader-view.tsx`: wrapper luar menjadi `max-w-2xl xl:max-w-5xl`, lalu grid `xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10 xl:items-start`.
+- Kolom artikel tetap `min-w-0` dan mempertahankan `overflow-x-hidden` supaya tabel dan KaTeX tidak bocor.
+- `summary-toc.tsx`: satu komponen merender dua varian dari state yang sama.
+  - Rail: `hidden xl:block sticky top-20`, daftar heading dengan penanda aktif, `max-height: calc(100vh - 6rem)`, scroll internal.
+  - Floating: pembungkus yang ada diberi `xl:hidden`.
+  - Observer `IntersectionObserver` tetap satu, sehingga tidak ada dua pengamat berjalan bersamaan.
+  - Tombol rail memakai `aria-current` untuk heading aktif dan menghormati `prefers-reduced-motion` saat `scrollIntoView`.
+- Meta card dan navigasi bab tetap seperti sekarang, hanya mengikuti lebar grid.
+
+### Quiz player
+
+- `quiz-player.tsx`: isi soal dibungkus grid `lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8` di dalam `lg:max-w-5xl`.
+- Strip nomor horizontal dan bilah aksi bawah diberi `lg:hidden`.
+- Panel kanan `hidden lg:flex sticky top-20` berisi grid nomor dengan status jawaban, teks progress, tombol Sebelumnya, Berikutnya, dan Selesai. Semua memakai handler yang sudah ada (`setCurrent`, `handleSubmit`, `answers`), bukan state baru.
+- Panel tidak dirender sebagai komponen terpisah yang menduplikasi logika; cukup blok markup tambahan di file yang sama agar perubahan tetap lokal.
+- Header tetap sticky dan tetap memuat tombol Selesai untuk mobile.
+
+### Review pembahasan
+
+- `review-all-view.tsx`: kontainer konten menjadi `lg:max-w-5xl`, lalu grid `lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-8`.
+- Panel kanan `hidden lg:flex sticky top-20` berisi grid nomor, status benar/salah/kosong, dan skor. Memakai `activeNo`, `goTo`, dan data item yang sudah ada.
+- Bilah navigasi bawah dan tombol "Daftar Soal" di header diberi `lg:hidden`. Drawer tetap dipakai di mobile.
+- Daftar soal tetap dirender sebagai satu alur scroll seperti sekarang, jadi perilaku pembacaan tidak berubah.
+
+### Top bar
+
+- `top-bar.tsx`: isi header dibungkus `mx-auto w-full max-w-5xl` agar judul dan aksi sejajar dengan kontainer terlebar. Latar dan border tetap full-bleed.
+- Tidak ada perubahan pada tombol kembali, subtitle, progress bar, atau perilaku sticky.
+
+## 4. Data Flow
+
+Tidak ada alur data baru.
+
+1. Layout `(main)` memanggil `requireAuth`, lalu merender `AppShell` dengan `children` dari server.
+2. `AppShell` dan `Sidebar` hanya membaca `pathname` untuk status aktif dan deteksi rute immersive.
+3. Halaman tetap mengambil data di server seperti sekarang.
+4. Quiz tetap menyimpan jawaban di `sessionStorage` dan mengirim lewat `submitAttempt`.
+5. Review tetap memakai data attempt dan urutan soal yang tersimpan.
+6. Rail TOC memakai heading hasil `parseHeadings` dan `IntersectionObserver` yang sudah ada.
+
+## 5. AI Features
+
+Tidak ada fitur AI dalam desain ini.
+
+## 6. Assumptions
+
+- Sidebar selebar 224px di `md` dan 240px di `lg`, selalu tampil, tanpa tombol collapse dan tanpa daftar matkul. Lebar 224px dipilih agar viewport 768 masih menyisakan sekitar 544px konten.
+- Bottom nav hanya untuk mobile dan tidak berubah bentuk.
+- Rail TOC hanya muncul di `xl`. Pada 1024 sampai 1279 artikel tetap dibatasi `max-w-2xl`, jadi lebarnya tidak melebar berlebihan.
+- Panel quiz dan review muncul di `lg` karena keduanya lebih toleran terhadap kolom sempit.
+- Rute immersive dikenali lewat fungsi terpusat `isImmersivePath` dengan pencocokan eksplisit ke pola `/quiz/:id/play` dan `/attempt/:id/review`, bukan substring bebas.
+- Tidak ada dependency baru. Ikon tetap memakai `lucide-react`.
+- Dark mode yang sudah ada menjadi acuan warna untuk semua surface baru.
+- Tidak ada perubahan pada PRD, database, Server Actions, atau nomor versi.
+
+## 7. Decision Log
+
+| # | Keputusan | Alternatif | Alasan |
+|---|---|---|---|
+| 1 | App shell terpusat di layout `(main)` | Layout per halaman atau parallel routes | Diff paling kecil, konsisten, dan tidak merombak struktur route |
+| 2 | Sidebar tampil di semua halaman kecuali quiz dan review | Selalu tampil atau hanya halaman hub | Halaman fokus butuh lebar dan perhatian penuh |
+| 3 | Sidebar statis berisi tiga item | Tambah daftar matkul atau ringkasan terbaru | Cukup untuk navigasi, tanpa query tambahan di layout |
+| 4 | Breakpoint sidebar `md`, panel soal `lg`, rail TOC `xl` | Semua di `lg` | Mencegah tiga kolom di layar 1024 dan 768 |
+| 5 | Rail TOC memakai observer yang sama dengan floating TOC | Dua komponen dengan observer terpisah | Satu sumber state, tanpa kerja ganda saat scroll |
+| 6 | Quiz dan review memakai panel kanan, bukan sidebar | Sidebar tetap tampil | Fokus pengerjaan soal lebih penting daripada navigasi global |
+| 7 | Form dan editor tetap satu kolom | Pratinjau berdampingan | Menghindari perubahan alur authoring di luar lingkup |
+| 8 | Top bar dibatasi `max-w-5xl` | Full width atau per halaman | Menjaga judul sejajar dengan kontainer terlebar |
+| 9 | Lebar konten dinaikkan per halaman | Satu kontainer global | Tidak perlu mengubah struktur semua halaman sekaligus |
+| 10 | Skip link ditambahkan | Tanpa skip link | Navigasi keyboard desktop jadi masuk akal |
+| 11 | Sidebar 224px di `md`, 240px di `lg` | Tetap 240px atau 256px | Menjaga konten tetap lega di viewport 768 |
+| 12 | `isImmersivePath` memakai regex eksplisit | `pathname.includes(...)` | Menghindari salah tangkap rute lain di masa depan |
+| 13 | `TopBar` menerima `contentClassName` | Memaksa satu `max-w-5xl` global | Halaman bisa menyelaraskan judul dengan kontainer masing-masing |
+| 14 | Artikel reader tetap `max-w-2xl` sampai `xl` | Melebar penuh di `lg` | Baris baca tetap nyaman saat rail TOC belum muncul |
+
+## 8. Risks and Mitigations
+
+| Risiko | Mitigasi | Status |
+|---|---|---|
+| Judul top bar tidak sejajar dengan kontainer halaman | `TopBar` mendapat prop `contentClassName`; tiap halaman mengirim lebar yang sama dengan kontainernya | Mitigasi siap di Fase 1, dipakai di Fase 2 |
+| Sidebar 240px menyisakan 528px di viewport 768 | Sidebar 224px di `md`, 240px hanya di `lg`; padding konten mengikuti | Mitigasi siap di Fase 1 |
+| Deteksi immersive salah tangkap rute lain | `isImmersivePath()` memakai regex eksplisit untuk `/quiz/:id/play` dan `/attempt/:id/review` | Mitigasi siap di Fase 1 |
+| Reader 1024 sampai 1279 tanpa rail TOC terasa terlalu lebar | Artikel tetap dibatasi `max-w-2xl` sampai `xl` | Mitigasi siap di Fase 3 |
+| `AppShell` client membungkus halaman dan berisiko menyeret data fetching | `AppShell` tidak melakukan fetch dan tidak menerima data; `children` tetap server component yang dikirim sebagai prop | Mitigasi siap di Fase 1 |
+| Bottom nav bisa muncul di tablet atau saat rotasi | `md:hidden` pada elemen `nav`, diuji pada 768 dan 1024 px serta rotasi | Verifikasi di Fase 6 |
+| Rail TOC memakai observer ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Mitigasi siap di Fase 3 |
+
+## 9. Implementation Plan
+
+### Fase 1: Shell dan navigasi
+
+1. Buat `src/components/nav/nav-items.ts`: `getNavItems()` dan `isImmersivePath()`.
+2. Buat `src/components/nav/sidebar.tsx` dengan logo, tiga link, `aria-current`, dan tombol Keluar. Lebar `w-56 lg:w-60`.
+3. Buat `src/components/nav/app-shell.tsx` dengan skip link, sidebar kondisional, padding `md:pl-56 lg:pl-60`, dan bottom nav. Tanpa fetch.
+4. Ubah `src/app/(main)/layout.tsx` memakai `AppShell`.
+5. Refactor `bottom-nav.tsx` memakai `getNavItems` dan `isImmersivePath`, lalu tambah `md:hidden`.
+6. Tambah prop `contentClassName` pada `top-bar.tsx` sebagai persiapan penyelarasan Fase 2.
+
+### Fase 2: Lebar halaman
+
+1. Sesuaikan kontainer di home, `subject-list`, halaman matkul, `subject-tabs`, `quizzes-view`, detail quiz, attempt, dan profile.
+2. Sembunyikan logo di `TopBar` beranda pada `md` ke atas agar brand tidak tampil dua kali bersama sidebar.
+3. Ubah daftar matkul menjadi dua kolom di `md`.
+4. Ubah kartu metrik profile menjadi empat kolom di `lg`.
+5. Sesuaikan kontainer form ringkasan baru, edit ringkasan, dan editor quiz.
+
+### Fase 3: Reader dan rail TOC
+
+1. Ubah wrapper `summary-reader-view.tsx` menjadi grid dua kolom di `xl`.
+2. Perluas `summary-toc.tsx` agar merender rail desktop dan floating mobile dari satu state.
+3. Tambah `aria-current`, batas tinggi rail, dan dukungan `prefers-reduced-motion`.
+
+### Fase 4: Quiz player
+
+1. Bungkus isi soal dalam grid `lg`.
+2. Sembunyikan strip nomor dan bilah aksi bawah di `lg`.
+3. Tambah panel kanan sticky berisi grid nomor, progress, dan aksi.
+
+### Fase 5: Review pembahasan
+
+1. Ubah kontainer menjadi grid `lg`.
+2. Sembunyikan bilah bawah dan tombol daftar soal di `lg`.
+3. Tambah panel kanan sticky berisi grid status dan skor.
+
+### Fase 6: Verifikasi
+
+1. `npx tsc --noEmit`.
+2. `npm test`.
+3. `npm run build` dan bandingkan ukuran bundle dengan baseline:
+   - `/summary/[id]` 119 kB
+   - `/attempt/[id]` 108 kB
+   - `/attempt/[id]/review` 120 kB
+   - `/quiz/[id]/play` 116 kB
+   - `/quizzes` 119 kB
+   - shared 103 kB
+4. Uji visual pada 390, 768, 1024, 1280, dan 1440 px, light dan dark.
+5. Pastikan `scrollWidth - innerWidth <= 0` di semua halaman.
+6. Uji keyboard: skip link, urutan tab, `aria-current`, fokus rail TOC.
+7. Uji alur quiz: pilih jawaban, pindah soal dari panel, submit, dan lihat review.
+8. Pastikan bottom nav hilang di `md` dan tetap utuh di mobile, termasuk saat scroll dan di rute immersive.
+9. Commit ke `dev` setelah verifikasi. Tanpa perubahan versi.
+
+## 10. Verification Checklist
+
+- [x] Sidebar muncul mulai 768px dan hilang di bawahnya.
+- [x] Bottom nav tidak tampil di desktop dan tetap berfungsi di mobile.
+- [x] Sidebar dan bottom nav menyembunyikan diri di `/play` dan `/review`.
+- [x] Skip link terlihat saat fokus keyboard dan melompat ke `#content`.
+- [x] Tidak ada overflow horizontal di 390, 768, 1024, 1280, dan 1440 px.
+- [ ] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
+- [ ] Floating TOC tetap berfungsi di bawah 1280px.
+- [ ] Quiz dan review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
+- [x] Semua surface baru punya varian dark mode yang terbaca.
+- [x] Target sentuh mobile tetap minimal 44px.
+- [x] `tsc`, `npm test`, dan `npm run build` lulus tanpa kenaikan bundle yang berarti.
