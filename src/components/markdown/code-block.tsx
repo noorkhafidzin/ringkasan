@@ -30,7 +30,7 @@ export function CodeBlock({ children, ...props }: React.ComponentPropsWithoutRef
   return (
     <div className="relative group my-3 max-w-full">
       <pre
-        className="max-w-full overflow-x-auto rounded-xl p-3.5 pr-14 text-xs leading-relaxed border border-gray-200 bg-gray-900 text-gray-100"
+        className="max-w-full overflow-x-auto rounded-xl p-3.5 pr-14 text-xs leading-relaxed border border-gray-200 bg-gray-900 text-gray-100 dark:border-gray-700 dark:bg-black/60"
         {...props}
       >
         {children}

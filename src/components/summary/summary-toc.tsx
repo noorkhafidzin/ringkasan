@@ -97,7 +97,7 @@ export function SummaryToc({ headings }: SummaryTocProps) {
             onClick={scrollToTop}
             aria-label="Kembali ke paling atas"
             title="Ke Paling Atas"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-600 shadow-md transition-transform active:scale-95 hover:text-primary-600 cursor-pointer"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-600 shadow-md transition-transform active:scale-95 hover:text-primary-600 cursor-pointer dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:text-primary-400"
           >
             <ArrowUp size={17} />
           </button>
@@ -111,7 +111,7 @@ export function SummaryToc({ headings }: SummaryTocProps) {
             aria-label="Buka Daftar Isi Materi"
             title="Daftar Isi"
             className={cn(
-              "flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-700 shadow-md transition-transform active:scale-95 hover:text-gray-900 cursor-pointer",
+              "flex h-11 w-11 items-center justify-center rounded-full border border-gray-200/90 bg-white text-gray-700 shadow-md transition-transform active:scale-95 hover:text-gray-900 cursor-pointer dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:text-gray-100",
               isOpen && "ring-2 ring-primary-500 ring-offset-2",
             )}
           >
@@ -130,19 +130,19 @@ export function SummaryToc({ headings }: SummaryTocProps) {
           />
 
           {/* Floating Card */}
-          <div className="fixed right-3.5 bottom-20 z-50 flex w-72 max-w-[calc(100vw-2rem)] max-h-[65vh] flex-col rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xl">
+          <div className="fixed right-3.5 bottom-20 z-50 flex w-72 max-w-[calc(100vw-2rem)] max-h-[65vh] flex-col rounded-2xl border border-gray-200 bg-white p-3.5 shadow-xl dark:border-gray-800 dark:bg-gray-900">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-2">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-2 dark:border-gray-800">
               <div className="flex items-center gap-1.5">
-                <List size={15} className="text-primary-600" />
-                <span className="text-xs font-bold text-gray-900">Daftar Isi</span>
-                <span className="text-[10px] text-gray-400">({headings.length})</span>
+                <List size={15} className="text-primary-600 dark:text-primary-400" />
+                <span className="text-xs font-bold text-gray-900 dark:text-gray-100">Daftar Isi</span>
+                <span className="text-[10px] text-gray-400 dark:text-gray-500">({headings.length})</span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Tutup Daftar Isi"
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer dark:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-200"
               >
                 <X size={15} />
               </button>
@@ -153,7 +153,7 @@ export function SummaryToc({ headings }: SummaryTocProps) {
               <button
                 type="button"
                 onClick={scrollToTop}
-                className="flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-xs text-primary-600 hover:bg-primary-50 font-medium transition-colors cursor-pointer min-h-[34px] border-b border-gray-100 mb-1"
+                className="flex items-center gap-1.5 text-left rounded-lg px-2 py-1.5 text-xs text-primary-600 hover:bg-primary-50 font-medium transition-colors cursor-pointer min-h-[34px] border-b border-gray-100 mb-1 dark:text-primary-300 dark:hover:bg-primary-950/50 dark:border-gray-800"
               >
                 <ArrowUp size={13} />
                 <span>Kembali ke Paling Atas</span>
@@ -168,16 +168,16 @@ export function SummaryToc({ headings }: SummaryTocProps) {
                     onClick={() => scrollToHeading(h.id)}
                     className={cn(
                       "flex items-center justify-between text-left rounded-lg px-2 py-1.5 text-xs transition-colors cursor-pointer min-h-[34px]",
-                      h.level === 1 && "font-semibold text-gray-900",
-                      h.level === 2 && "pl-3 text-gray-700",
-                      h.level >= 3 && "pl-5 text-gray-500 text-[11px]",
+                      h.level === 1 && "font-semibold text-gray-900 dark:text-gray-100",
+                      h.level === 2 && "pl-3 text-gray-700 dark:text-gray-300",
+                      h.level >= 3 && "pl-5 text-gray-500 text-[11px] dark:text-gray-400",
                       isActive
-                        ? "bg-primary-50 font-medium text-primary-700"
-                        : "hover:bg-gray-50 hover:text-gray-900",
+                        ? "bg-primary-50 font-medium text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
+                        : "hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-100",
                     )}
                   >
                     <span className="truncate">{h.text}</span>
-                    {isActive && <ChevronRight size={13} className="shrink-0 text-primary-500 ml-1" />}
+                    {isActive && <ChevronRight size={13} className="shrink-0 text-primary-500 ml-1 dark:text-primary-400" />}
                   </button>
                 );
               })}

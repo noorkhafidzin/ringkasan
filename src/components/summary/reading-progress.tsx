@@ -44,11 +44,14 @@ export function ReadingProgress() {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 h-[2.5px] overflow-hidden bg-gray-100"
+      className="absolute inset-x-0 bottom-0 z-10 h-[3px] overflow-hidden bg-gray-200/70 dark:bg-gray-800"
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left scale-x-0 bg-primary-600 will-change-transform"
+        // Tailwind v4's scale-* utilities use the `scale` property, which an
+        // inline `transform` cannot override. Start at zero via inline style.
+        style={{ transform: "scaleX(0)" }}
+        className="h-full w-full origin-left bg-primary-600 will-change-transform dark:bg-primary-400"
       />
     </div>
   );

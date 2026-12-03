@@ -57,7 +57,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">{subjects.length} matkul</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{subjects.length} matkul</p>
         <Button size="sm" onClick={() => { setAdding(true); setError(""); }}>
           <Plus size={16} />
           Tambah
@@ -65,7 +65,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
       </div>
 
       {subjects.length === 0 && (
-        <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400">
+        <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400 dark:border-gray-800 dark:text-gray-500">
           <BookOpen size={36} className="mx-auto mb-3 opacity-50" />
           <p className="text-sm">Belum ada matkul. Tambahkan yang pertama!</p>
         </div>
@@ -77,11 +77,11 @@ export function SubjectList({ subjects }: SubjectListProps) {
             href={`/s/${subject.id}`}
             className="flex flex-1 items-center gap-3 min-w-0"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100">
-              <BookOpen size={18} className="text-primary-600" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-950/50">
+              <BookOpen size={18} className="text-primary-600 dark:text-primary-400" />
             </div>
             <span className="truncate font-medium">{subject.name}</span>
-            <ChevronRight size={16} className="ml-auto shrink-0 text-gray-400" />
+            <ChevronRight size={16} className="ml-auto shrink-0 text-gray-400 dark:text-gray-500" />
           </Link>
           <div className="flex shrink-0 gap-1">
             <Button
@@ -95,7 +95,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="text-red-500 hover:bg-red-50"
+              className="text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
               onClick={() => setDeleting(subject)}
               aria-label="Hapus"
             >
@@ -109,7 +109,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
       <Dialog open={adding} onClose={() => setAdding(false)} title="Tambah Matkul">
         <form action={handleCreate} className="flex flex-col gap-4">
           <Input name="name" label="Nama Matkul" placeholder="cth. Kimia Organik" autoFocus required />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setAdding(false)}>Batal</Button>
             <Button type="submit" disabled={isPending}>Simpan</Button>
@@ -127,7 +127,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
             autoFocus
             required
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setEditing(null)}>Batal</Button>
             <Button type="submit" disabled={isPending}>Simpan</Button>
@@ -137,7 +137,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
 
       {/* Dialog Hapus */}
       <Dialog open={!!deleting} onClose={() => setDeleting(null)} title="Hapus Matkul?">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Matkul <strong>{deleting?.name}</strong> beserta seluruh ringkasan, set soal, dan
           percobaan di dalamnya akan dihapus permanen.
         </p>

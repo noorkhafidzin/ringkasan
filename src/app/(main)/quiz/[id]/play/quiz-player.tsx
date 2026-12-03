@@ -112,12 +112,12 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-950">
       {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-sm px-4 h-14 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-sm px-4 h-14 flex items-center justify-between gap-3 dark:border-gray-800 dark:bg-gray-950/95">
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-xs text-gray-500 truncate">{quizTitle}</span>
-          <span className="text-sm font-semibold text-gray-900">
+          <span className="text-xs text-gray-500 truncate dark:text-gray-400">{quizTitle}</span>
+          <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
             Soal {current + 1} dari {total}
           </span>
         </div>
@@ -131,7 +131,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
             "min-h-[38px] px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer",
             answered === total
               ? "bg-green-600 hover:bg-green-700 text-white border-transparent"
-              : "text-gray-700 hover:bg-gray-100 border-gray-300",
+              : "text-gray-700 hover:bg-gray-100 border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800 dark:border-gray-700",
           )}
         >
           <Flag size={14} />
@@ -140,7 +140,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
       </header>
 
       {/* Question Selector Strip */}
-      <div className="bg-white border-b border-gray-200 px-4 py-2 overflow-x-auto scrollbar-none flex items-center gap-1.5">
+      <div className="bg-white border-b border-gray-200 px-4 py-2 overflow-x-auto scrollbar-none flex items-center gap-1.5 dark:border-gray-800 dark:bg-gray-900">
         {items.map((qn, i) => {
           const isAnswered = answers[qn.id] != null;
           const isCurrent = i === current;
@@ -152,10 +152,10 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
               className={cn(
                 "h-8 min-w-[32px] px-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center justify-center border",
                 isCurrent
-                  ? "border-primary-600 bg-primary-600 text-white shadow-sm ring-2 ring-primary-200"
+                  ? "border-primary-600 bg-primary-600 text-white shadow-sm ring-2 ring-primary-200 dark:ring-primary-800"
                   : isAnswered
-                  ? "border-green-300 bg-green-50 text-green-800 hover:bg-green-100"
-                  : "border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100",
+                  ? "border-green-300 bg-green-50 text-green-800 hover:bg-green-100 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300 dark:hover:bg-green-900/50"
+                  : "border-gray-200 bg-gray-50 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
               )}
               aria-label={`Pindah ke soal ${i + 1}`}
             >
@@ -166,17 +166,17 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
       </div>
 
       {/* Progress bar */}
-      <div className="h-1 bg-gray-200">
+      <div className="h-1 bg-gray-200 dark:bg-gray-800">
         <div
-          className="h-1 bg-primary-500 transition-all"
+          className="h-1 bg-primary-500 transition-all dark:bg-primary-400"
           style={{ width: `${((current + 1) / total) * 100}%` }}
         />
       </div>
 
       {/* Question */}
       <main className="flex-1 mx-auto w-full max-w-lg p-4 flex flex-col gap-5 pb-32">
-        <div className="rounded-xl bg-white border border-gray-200 shadow-sm p-5">
-          <p className="text-xs font-medium text-gray-500 mb-2">Soal {current + 1} dari {total}</p>
+        <div className="rounded-xl bg-white border border-gray-200 shadow-sm p-5 dark:border-gray-800 dark:bg-gray-900">
+          <p className="text-xs font-medium text-gray-500 mb-2 dark:text-gray-400">Soal {current + 1} dari {total}</p>
           <div dangerouslySetInnerHTML={{ __html: q.bodyHtml }} />
         </div>
 
@@ -191,18 +191,18 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                 className={cn(
                   "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px] cursor-pointer",
                   selected
-                    ? "border-primary-500 bg-primary-50 shadow-sm"
-                    : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/50",
+                    ? "border-primary-500 bg-primary-50 shadow-sm dark:bg-primary-950/40"
+                    : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30",
                 )}
               >
                 <span className={cn(
                   "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  selected ? "bg-primary-600 text-white" : "bg-gray-100 text-gray-600",
+                  selected ? "bg-primary-600 text-white" : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
                 )}>
                   {LETTERS[i]}
                 </span>
                 <div
-                  className="flex-1 text-sm text-gray-800"
+                  className="flex-1 text-sm text-gray-800 dark:text-gray-200"
                   dangerouslySetInnerHTML={{ __html: optHtml }}
                 />
               </button>
@@ -212,7 +212,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
       </main>
 
       {/* Bottom navigation */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-gray-200 backdrop-blur-sm px-4 py-3 safe-area-inset-bottom">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 border-t border-gray-200 backdrop-blur-sm px-4 py-3 safe-area-inset-bottom dark:border-gray-800 dark:bg-gray-950/95">
         <div className="mx-auto max-w-lg flex items-center gap-2">
           <Button
             variant="outline"
@@ -241,7 +241,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                   "min-h-[44px] px-3.5 font-semibold gap-1.5 cursor-pointer",
                   answered === total
                     ? "bg-green-600 hover:bg-green-700 text-white border-transparent"
-                    : "text-gray-700 border-gray-300 hover:bg-gray-50",
+                    : "text-gray-700 border-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800",
                 )}
                 onClick={handleSubmit}
                 disabled={isPending}
@@ -271,9 +271,9 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
       {/* Confirm dialog */}
       {showConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl flex flex-col gap-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl flex flex-col gap-4 dark:bg-gray-900">
             <h2 className="font-semibold text-lg">Ada {unanswered} soal belum dijawab</h2>
-            <p className="text-sm text-gray-600">Soal yang belum dijawab akan dianggap kosong dan tidak mendapat poin. Lanjutkan?</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Soal yang belum dijawab akan dianggap kosong dan tidak mendapat poin. Lanjutkan?</p>
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setShowConfirm(false)}>Kembali</Button>
               <Button variant="danger" onClick={() => { setShowConfirm(false); doSubmit(); }} disabled={isPending}>

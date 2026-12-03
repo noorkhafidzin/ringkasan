@@ -203,14 +203,16 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
   return (
     <div className="flex flex-col gap-4">
       {/* Switch Tab */}
-      <div className="flex rounded-xl bg-gray-100 p-1">
+      <div className="flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
         {(["ringkasan", "latihan"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cn(
               "flex-1 rounded-lg py-2 text-sm font-medium transition-colors",
-              tab === t ? "bg-white text-primary-600 shadow-sm" : "text-gray-500 hover:text-gray-900",
+              tab === t
+                ? "bg-white text-primary-600 shadow-sm dark:bg-gray-900 dark:text-primary-400"
+                : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100",
             )}
           >
             {t === "ringkasan" ? "Ringkasan" : "Latihan"}
@@ -225,7 +227,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             <a
               href="/templates/template-ringkasan.md"
               download="template-ringkasan.md"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 hover:underline font-medium dark:text-primary-400 dark:hover:text-primary-300"
             >
               <Download size={14} />
               Unduh Template (.md)
@@ -266,16 +268,16 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
           </div>
 
           {isReorderingSummaries && summaryList.length > 1 && (
-            <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-xs text-primary-800">
+            <div className="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-xs text-primary-800 dark:border-blue-900 dark:bg-blue-950/40 dark:text-primary-200">
               Gunakan tombol panah untuk memindahkan urutan ringkasan ke atas atau ke bawah.
             </div>
           )}
 
           {summaryList.length === 0 && (
-            <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400">
+            <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400 dark:border-gray-800 dark:text-gray-500">
               <FileText size={36} className="mx-auto mb-3 opacity-50" />
               <p className="text-sm">Belum ada ringkasan materi</p>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
                 Tulis langsung atau import dari berkas Markdown (.md).
               </p>
             </div>
@@ -283,13 +285,13 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
 
           {isReorderingSummaries
             ? summaryList.map((s, idx) => (
-                <Card key={s.id} className="flex items-center gap-3 p-3.5 border-gray-200 bg-white shadow-sm">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">
+                <Card key={s.id} className="flex items-center gap-3 p-3.5 border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700 dark:bg-primary-950/50 dark:text-primary-300">
                     {idx + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-sm text-gray-900">{s.title}</p>
-                    <p className="text-xs text-gray-400">{formatDate(s.createdAt)}</p>
+                    <p className="truncate font-medium text-sm text-gray-900 dark:text-gray-100">{s.title}</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(s.createdAt)}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
@@ -297,7 +299,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
                       onClick={() => moveSummary(idx, "up")}
                       disabled={idx === 0 || isPending}
                       aria-label={`Pindahkan ${s.title} ke atas`}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                     >
                       <ChevronUp size={18} />
                     </button>
@@ -306,7 +308,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
                       onClick={() => moveSummary(idx, "down")}
                       disabled={idx === summaryList.length - 1 || isPending}
                       aria-label={`Pindahkan ${s.title} ke bawah`}
-                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                      className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:pointer-events-none cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                     >
                       <ChevronDown size={18} />
                     </button>
@@ -315,15 +317,15 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
               ))
             : summaryList.map((s) => (
                 <Link key={s.id} href={`/summary/${s.id}`}>
-                  <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
-                      <FileText size={18} className="text-blue-600" />
+                  <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all dark:hover:border-primary-700">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-950/50">
+                      <FileText size={18} className="text-blue-600 dark:text-blue-400" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{s.title}</p>
-                      <p className="text-xs text-gray-400">{formatDate(s.createdAt)}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(s.createdAt)}</p>
                     </div>
-                    <ChevronRight size={16} className="shrink-0 text-gray-400" />
+                    <ChevronRight size={16} className="shrink-0 text-gray-400 dark:text-gray-500" />
                   </Card>
                 </Link>
               ))}
@@ -337,7 +339,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             <a
               href="/templates/template-latihan-soal.txt"
               download="template-latihan-soal.txt"
-              className="inline-flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 hover:underline font-medium"
+              className="inline-flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 hover:underline font-medium dark:text-primary-400 dark:hover:text-primary-300"
             >
               <Download size={14} />
               Unduh Template Soal (.txt)
@@ -372,10 +374,10 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
           </div>
 
           {quizzes.length === 0 && (
-            <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400">
+            <div className="rounded-xl border-2 border-dashed border-gray-200 p-10 text-center text-gray-400 dark:border-gray-800 dark:text-gray-500">
               <ListChecks size={36} className="mx-auto mb-3 opacity-50" />
               <p className="text-sm">Belum ada set soal latihan</p>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
                 Buat set baru atau import sekaligus dari berkas soal (.txt / .md).
               </p>
             </div>
@@ -383,15 +385,15 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
 
           {quizzes.map((q) => (
             <Link key={q.id} href={`/quiz/${q.id}`}>
-              <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-100">
-                  <ListChecks size={18} className="text-green-600" />
+              <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all dark:hover:border-primary-700">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-green-100 dark:bg-green-950/50">
+                  <ListChecks size={18} className="text-green-600 dark:text-green-400" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{q.title}</p>
-                  <p className="text-xs text-gray-400">{formatDate(q.createdAt)}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(q.createdAt)}</p>
                 </div>
-                <ChevronRight size={16} className="shrink-0 text-gray-400" />
+                <ChevronRight size={16} className="shrink-0 text-gray-400 dark:text-gray-500" />
               </Card>
             </Link>
           ))}
@@ -402,7 +404,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
       <Dialog open={addingQuiz} onClose={() => setAddingQuiz(false)} title="Tambah Set Latihan">
         <form action={handleAddQuiz} className="flex flex-col gap-4">
           <Input name="title" label="Judul Set" placeholder="cth. Latihan Bab 3" autoFocus required />
-          {quizError && <p className="text-sm text-red-600">{quizError}</p>}
+          {quizError && <p className="text-sm text-red-600 dark:text-red-400">{quizError}</p>}
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setAddingQuiz(false)}>
               Batal
@@ -422,17 +424,17 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
         className="max-w-lg"
       >
         <form action={handleImportSummarySubmit} className="flex flex-col gap-4">
-          <div className="rounded-lg bg-blue-50 p-3 text-xs text-blue-900 flex items-start justify-between gap-2">
+          <div className="rounded-lg bg-blue-50 p-3 text-xs text-blue-900 flex items-start justify-between gap-2 dark:bg-blue-950/40 dark:text-blue-100">
             <div>
               <p className="font-medium">Mendukung format Markdown (.md / .txt)</p>
-              <p className="mt-0.5 text-blue-700">
-                Termasuk rumus matematika KaTeX: <code className="bg-blue-100 px-1 rounded">$E=mc^2$</code> atau <code className="bg-blue-100 px-1 rounded">$$\Delta G = \Delta H - T\Delta S$$</code>.
+              <p className="mt-0.5 text-blue-700 dark:text-blue-300">
+                Termasuk rumus matematika KaTeX: <code className="bg-blue-100 px-1 rounded dark:bg-blue-900/60">$E=mc^2$</code> atau <code className="bg-blue-100 px-1 rounded dark:bg-blue-900/60">$$\Delta G = \Delta H - T\Delta S$$</code>.
               </p>
             </div>
             <a
               href="/templates/template-ringkasan.md"
               download="template-ringkasan.md"
-              className="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 hover:text-blue-900 underline text-xs"
+              className="inline-flex shrink-0 items-center gap-1 font-semibold text-blue-700 hover:text-blue-900 underline text-xs dark:text-blue-300 dark:hover:text-blue-100"
             >
               <Download size={13} />
               Template
@@ -440,7 +442,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Pilih Berkas Markdown</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Pilih Berkas Markdown</label>
             <div className="flex items-center gap-2">
               <input
                 type="file"
@@ -451,13 +453,13 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
               />
               <label
                 htmlFor="summary-file-input"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
               >
-                <FileCode size={16} className="text-primary-600" />
+                <FileCode size={16} className="text-primary-600 dark:text-primary-400" />
                 {summaryFileName ? "Ganti Berkas" : "Pilih Berkas (.md / .txt)"}
               </label>
               {summaryFileName && (
-                <span className="text-xs text-gray-500 truncate max-w-[200px]">{summaryFileName}</span>
+                <span className="text-xs text-gray-500 truncate max-w-[200px] dark:text-gray-400">{summaryFileName}</span>
               )}
             </div>
           </div>
@@ -481,7 +483,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             required
           />
 
-          {summaryError && <p className="text-sm text-red-600">{summaryError}</p>}
+          {summaryError && <p className="text-sm text-red-600 dark:text-red-400">{summaryError}</p>}
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setImportingSummary(false)}>
@@ -502,17 +504,17 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
         className="max-w-lg"
       >
         <form action={handleImportQuizSubmit} className="flex flex-col gap-4">
-          <div className="rounded-lg bg-green-50 p-3 text-xs text-green-900 flex items-start justify-between gap-2">
+          <div className="rounded-lg bg-green-50 p-3 text-xs text-green-900 flex items-start justify-between gap-2 dark:bg-green-950/40 dark:text-green-100">
             <div>
               <p className="font-medium">Format Soal Otomatis (KaTeX Didukung)</p>
-              <p className="mt-0.5 text-green-800">
-                Gunakan <code className="bg-green-100 px-1 rounded">Q: Soal</code>, opsi <code className="bg-green-100 px-1 rounded">A) Opsi *</code> (tanda bintang pada kunci), dan <code className="bg-green-100 px-1 rounded">Pembahasan:</code>.
+              <p className="mt-0.5 text-green-800 dark:text-green-300">
+                Gunakan <code className="bg-green-100 px-1 rounded dark:bg-green-900/60">Q: Soal</code>, opsi <code className="bg-green-100 px-1 rounded dark:bg-green-900/60">A) Opsi *</code> (tanda bintang pada kunci), dan <code className="bg-green-100 px-1 rounded dark:bg-green-900/60">Pembahasan:</code>.
               </p>
             </div>
             <a
               href="/templates/template-latihan-soal.txt"
               download="template-latihan-soal.txt"
-              className="inline-flex shrink-0 items-center gap-1 font-semibold text-green-800 hover:text-green-950 underline text-xs"
+              className="inline-flex shrink-0 items-center gap-1 font-semibold text-green-800 hover:text-green-950 underline text-xs dark:text-green-300 dark:hover:text-green-100"
             >
               <Download size={13} />
               Template
@@ -520,7 +522,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Pilih Berkas Soal</label>
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Pilih Berkas Soal</label>
             <div className="flex items-center gap-2">
               <input
                 type="file"
@@ -531,13 +533,13 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
               />
               <label
                 htmlFor="quiz-file-input"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
               >
-                <Upload size={16} className="text-green-600" />
+                <Upload size={16} className="text-green-600 dark:text-green-400" />
                 {quizFileName ? "Ganti Berkas" : "Pilih Berkas (.txt / .md)"}
               </label>
               {quizFileName && (
-                <span className="text-xs text-gray-500 truncate max-w-[200px]">{quizFileName}</span>
+                <span className="text-xs text-gray-500 truncate max-w-[200px] dark:text-gray-400">{quizFileName}</span>
               )}
             </div>
           </div>
@@ -564,24 +566,24 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
           {quizPreview && (
             <div className="flex flex-col gap-1.5">
               {quizPreview.validCount > 0 && (
-                <div className="flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg p-2.5">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-green-700 bg-green-50 rounded-lg p-2.5 dark:bg-green-950/40 dark:text-green-300">
                   <CheckCircle2 size={15} />
                   <span>{quizPreview.validCount} soal siap diimpor</span>
                 </div>
               )}
               {quizPreview.errors.length > 0 && (
-                <div className="rounded-lg bg-red-50 p-2.5 text-xs text-red-700 flex flex-col gap-1">
-                  <div className="flex items-center gap-1 font-semibold text-red-800">
+                <div className="rounded-lg bg-red-50 p-2.5 text-xs text-red-700 flex flex-col gap-1 dark:bg-red-950/40 dark:text-red-300">
+                  <div className="flex items-center gap-1 font-semibold text-red-800 dark:text-red-200">
                     <AlertCircle size={14} />
                     <span>Perhatian: Ditemukan {quizPreview.errors.length} masalah format</span>
                   </div>
                   {quizPreview.errors.slice(0, 3).map((err, i) => (
-                    <p key={i} className="text-red-600 pl-4">
+                    <p key={i} className="text-red-600 pl-4 dark:text-red-300">
                       • Baris {err.line}: {err.message}
                     </p>
                   ))}
                   {quizPreview.errors.length > 3 && (
-                    <p className="text-red-500 pl-4 italic">
+                    <p className="text-red-500 pl-4 italic dark:text-red-400">
                       + {quizPreview.errors.length - 3} kesalahan lainnya...
                     </p>
                   )}
@@ -590,7 +592,7 @@ export function SubjectTabs({ subjectId, summaries, quizzes }: SubjectTabsProps)
             </div>
           )}
 
-          {quizImportError && <p className="text-sm text-red-600">{quizImportError}</p>}
+          {quizImportError && <p className="text-sm text-red-600 dark:text-red-400">{quizImportError}</p>}
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" type="button" onClick={() => setImportingQuiz(false)}>

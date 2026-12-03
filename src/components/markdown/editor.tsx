@@ -17,7 +17,7 @@ const MarkdownRenderer = dynamic(
   () => import("./renderer").then((mod) => ({ default: mod.MarkdownRenderer })),
   {
     ssr: false,
-    loading: () => <div className="h-32 animate-pulse rounded-lg bg-gray-100" aria-hidden="true" />,
+    loading: () => <div className="h-32 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" aria-hidden="true" />,
   },
 );
 
@@ -177,10 +177,10 @@ export function MarkdownEditor({
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {label && <label className="text-sm font-medium text-gray-700">{label}</label>}
+      {label && <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>}
 
       <div className="flex flex-wrap gap-2">
-        <div className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 w-fit">
+        <div className="flex flex-wrap gap-1 rounded-lg bg-gray-100 p-1 w-fit dark:bg-gray-800">
           {(["tulis", "pratinjau"] as const).map((t) => (
             <button
               key={t}
@@ -188,7 +188,9 @@ export function MarkdownEditor({
               onClick={() => setTab(t)}
               className={cn(
                 "min-h-11 rounded px-4 text-sm font-medium transition-colors",
-                tab === t ? "bg-white text-primary-600 shadow-sm" : "text-gray-500 hover:text-gray-900",
+                tab === t
+                  ? "bg-white text-primary-600 shadow-sm dark:bg-gray-900 dark:text-primary-400"
+                  : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100",
               )}
             >
               {t === "tulis" ? "Tulis" : "Pratinjau"}
@@ -208,15 +210,15 @@ export function MarkdownEditor({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
         >
-          <ImagePlus size={16} className="text-primary-600" />
+          <ImagePlus size={16} className="text-primary-600 dark:text-primary-400" />
           Sisip Gambar
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -235,21 +237,21 @@ export function MarkdownEditor({
             onClick={(event) => trackSelection(event.currentTarget)}
             onPaste={handlePaste}
             placeholder={placeholder}
-            className="min-h-[320px] w-full rounded-lg border border-gray-300 bg-white p-3 font-mono text-sm shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-y"
+            className="min-h-[320px] w-full rounded-lg border border-gray-300 bg-white p-3 font-mono text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 resize-y dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
             spellCheck={false}
           />
         ) : (
-          <div className="min-h-[320px] rounded-lg border border-gray-200 bg-white p-4">
+          <div className="min-h-[320px] rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
             {value ? (
               <MarkdownRenderer content={value} imageSrcResolver={resolvePreview} />
             ) : (
-              <p className="text-sm text-gray-400 italic">Tidak ada konten</p>
+              <p className="text-sm text-gray-400 italic dark:text-gray-500">Tidak ada konten</p>
             )}
           </div>
         )}
 
         {isDragging && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-primary-50/90 text-sm font-semibold text-primary-700">
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-primary-50/90 text-sm font-semibold text-primary-700 dark:bg-primary-950/90 dark:text-primary-200">
             Lepas gambar di sini
           </div>
         )}

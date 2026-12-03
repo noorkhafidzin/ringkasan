@@ -82,8 +82,8 @@ export function MarkdownRenderer({
                   );
                 },
                 table: ({ children, ...props }) => (
-                  <div className="my-4 w-full max-w-full overflow-x-auto rounded-lg border border-gray-200">
-                    <table className="min-w-full divide-y divide-gray-200" {...props}>
+                  <div className="my-4 w-full max-w-full overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800" {...props}>
                       {children}
                     </table>
                   </div>
@@ -99,7 +99,7 @@ export function MarkdownRenderer({
                       {...rest}
                       src={imageSrcResolver?.(src) ?? src}
                       loading={isFirst ? "eager" : "lazy"}
-                      className="block h-auto max-w-full rounded-lg border border-gray-200"
+                      className="block h-auto max-w-full rounded-lg border border-gray-200 dark:border-gray-800"
                     />
                   );
                 },

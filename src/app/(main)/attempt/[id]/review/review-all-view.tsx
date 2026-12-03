@@ -121,11 +121,11 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
       {/* Grid Drawer for quick jump */}
       {showDrawer && (
         <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md p-5 flex flex-col gap-4 shadow-xl border border-gray-200">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div className="bg-white rounded-2xl w-full max-w-md p-5 flex flex-col gap-4 shadow-xl border border-gray-200 dark:border-gray-800 dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-800">
               <div>
-                <h3 className="font-bold text-gray-900 text-sm">Navigasi Pembahasan</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Pilih nomor untuk langsung menuju ke soal</p>
+                <h3 className="font-bold text-gray-900 text-sm dark:text-gray-100">Navigasi Pembahasan</h3>
+                <p className="text-xs text-gray-500 mt-0.5 dark:text-gray-400">Pilih nomor untuk langsung menuju ke soal</p>
               </div>
               <Button variant="ghost" size="sm" onClick={() => setShowDrawer(false)}>
                 Tutup
@@ -146,9 +146,9 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                     className={cn(
                       "flex flex-col items-center justify-center rounded-xl p-2.5 text-xs font-bold transition-all min-h-[44px] cursor-pointer border",
                       isCurrent && "ring-2 ring-primary-600 ring-offset-1",
-                      isCorrect && "bg-green-50 text-green-700 border-green-200 hover:bg-green-100",
-                      isWrong && "bg-red-50 text-red-700 border-red-200 hover:bg-red-100",
-                      !isCorrect && !isWrong && "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100",
+                      isCorrect && "bg-green-50 text-green-700 border-green-200 hover:bg-green-100 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300 dark:hover:bg-green-900/50",
+                      isWrong && "bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/50",
+                      !isCorrect && !isWrong && "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700",
                     )}
                   >
                     <span>#{item.no}</span>
@@ -165,10 +165,10 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
 
       {/* Content Container: All questions scrollable from top to bottom */}
       <div className="mx-auto max-w-lg p-4 flex flex-col gap-6 pb-28">
-        <div className="rounded-xl bg-primary-50/70 border border-primary-200 p-3.5 flex items-center justify-between">
+        <div className="rounded-xl bg-primary-50/70 border border-primary-200 p-3.5 flex items-center justify-between dark:border-primary-800 dark:bg-primary-950/30">
           <div>
-            <p className="text-xs font-semibold text-primary-900">Pembahasan Lengkap</p>
-            <p className="text-[11px] text-primary-700 mt-0.5">
+            <p className="text-xs font-semibold text-primary-900 dark:text-primary-100">Pembahasan Lengkap</p>
+            <p className="text-[11px] text-primary-700 mt-0.5 dark:text-primary-300">
               Skor akhir: <span className="font-bold">{score}</span> · {total} butir soal
             </p>
           </div>
@@ -189,38 +189,40 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
               data-question-no={q.no}
               className={cn(
                 "scroll-mt-16 p-4 sm:p-5 flex flex-col gap-4 border transition-all",
-                activeNo === q.no ? "border-primary-300 shadow-sm" : "border-gray-200",
+                activeNo === q.no
+                  ? "border-primary-300 shadow-sm dark:border-primary-700"
+                  : "border-gray-200 dark:border-gray-800",
               )}
             >
               {/* Question Header & Status */}
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3 gap-2">
-                <span className="inline-flex items-center justify-center font-bold text-xs bg-gray-100 text-gray-800 rounded-lg px-2.5 py-1">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3 gap-2 dark:border-gray-800">
+                <span className="inline-flex items-center justify-center font-bold text-xs bg-gray-100 text-gray-800 rounded-lg px-2.5 py-1 dark:bg-gray-800 dark:text-gray-200">
                   Soal #{q.no}
                 </span>
 
                 <div
                   className={cn(
                     "flex items-center gap-1.5 text-xs font-semibold rounded-lg px-2.5 py-1",
-                    isCorrect && "bg-green-50 text-green-700 border border-green-200",
-                    isWrong && "bg-red-50 text-red-700 border border-red-200",
-                    isEmpty && "bg-gray-100 text-gray-600 border border-gray-200",
+                    isCorrect && "bg-green-50 text-green-700 border border-green-200 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300",
+                    isWrong && "bg-red-50 text-red-700 border border-red-200 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300",
+                    isEmpty && "bg-gray-100 text-gray-600 border border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300",
                   )}
                 >
                   {isCorrect && (
                     <>
-                      <CheckCircle2 size={14} className="text-green-600" />
+                      <CheckCircle2 size={14} className="text-green-600 dark:text-green-400" />
                       Jawaban Benar
                     </>
                   )}
                   {isWrong && (
                     <>
-                      <XCircle size={14} className="text-red-500" />
+                      <XCircle size={14} className="text-red-500 dark:text-red-400" />
                       Jawaban Salah
                     </>
                   )}
                   {isEmpty && (
                     <>
-                      <MinusCircle size={14} className="text-gray-400" />
+                      <MinusCircle size={14} className="text-gray-400 dark:text-gray-500" />
                       Tidak Dijawab
                     </>
                   )}
@@ -229,7 +231,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
 
               {/* Question Body */}
               <div
-                className="text-sm text-gray-900 leading-relaxed"
+                className="text-sm text-gray-900 leading-relaxed dark:text-gray-100"
                 dangerouslySetInnerHTML={{ __html: q.bodyHtml }}
               />
 
@@ -244,9 +246,9 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                       key={i}
                       className={cn(
                         "flex items-start gap-3 rounded-xl border p-3.5 text-sm transition-colors",
-                        isAnswer && "border-green-500 bg-green-50/70",
-                        !isAnswer && isUserAns && "border-red-400 bg-red-50/70",
-                        !isAnswer && !isUserAns && "border-gray-200 bg-white",
+                        isAnswer && "border-green-500 bg-green-50/70 dark:bg-green-950/40",
+                        !isAnswer && isUserAns && "border-red-400 bg-red-50/70 dark:bg-red-950/40",
+                        !isAnswer && !isUserAns && "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900",
                       )}
                     >
                       <span
@@ -254,7 +256,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                           isAnswer && "bg-green-600 text-white",
                           !isAnswer && isUserAns && "bg-red-500 text-white",
-                          !isAnswer && !isUserAns && "bg-gray-100 text-gray-600",
+                          !isAnswer && !isUserAns && "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
                         )}
                       >
                         {LETTERS[i]}
@@ -263,7 +265,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                         <div dangerouslySetInnerHTML={{ __html: optHtml }} />
                         <div className="mt-1 flex flex-wrap gap-1.5">
                           {isAnswer && (
-                            <span className="text-[11px] font-semibold text-green-800 bg-green-100/80 rounded px-1.5 py-0.5">
+                            <span className="text-[11px] font-semibold text-green-800 bg-green-100/80 rounded px-1.5 py-0.5 dark:bg-green-900/60 dark:text-green-200">
                               Kunci Jawaban
                             </span>
                           )}
@@ -272,8 +274,8 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                               className={cn(
                                 "text-[11px] font-semibold rounded px-1.5 py-0.5",
                                 isCorrect
-                                  ? "text-green-800 bg-green-200/80"
-                                  : "text-red-800 bg-red-100/80",
+                                  ? "text-green-800 bg-green-200/80 dark:bg-green-900/60 dark:text-green-200"
+                                  : "text-red-800 bg-red-100/80 dark:bg-red-900/60 dark:text-red-200",
                               )}
                             >
                               Pilihanmu
@@ -288,17 +290,17 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
 
               {/* Pembahasan / Explanation */}
               {q.explanationHtml ? (
-                <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-4">
-                  <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1.5">
+                <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-4 dark:border-amber-800 dark:bg-amber-950/30">
+                  <p className="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1.5 dark:text-amber-300">
                     Pembahasan
                   </p>
                   <div
-                    className="text-sm text-gray-800 leading-relaxed"
+                    className="text-sm text-gray-800 leading-relaxed dark:text-gray-200"
                     dangerouslySetInnerHTML={{ __html: q.explanationHtml }}
                   />
                 </div>
               ) : (
-                <div className="rounded-xl bg-gray-50 border border-gray-200 p-3.5 text-xs text-gray-400 italic">
+                <div className="rounded-xl bg-gray-50 border border-gray-200 p-3.5 text-xs text-gray-400 italic dark:border-gray-800 dark:bg-gray-800/50 dark:text-gray-500">
                   Tidak ada pembahasan untuk butir soal ini.
                 </div>
               )}
@@ -308,7 +310,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
       </div>
 
       {/* Floating Bottom Nav for Faster Navigation (Previous / Next) */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 border-t border-gray-200 backdrop-blur-md px-4 py-2.5 shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 border-t border-gray-200 backdrop-blur-md px-4 py-2.5 shadow-lg dark:border-gray-800 dark:bg-gray-950/95">
         <div className="mx-auto max-w-lg flex items-center justify-between gap-2">
           <Button
             type="button"
@@ -325,12 +327,12 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
           <button
             type="button"
             onClick={() => setShowDrawer(true)}
-            className="min-h-[44px] px-3 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 flex flex-col items-center justify-center shrink-0 cursor-pointer"
+            className="min-h-[44px] px-3 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 flex flex-col items-center justify-center shrink-0 cursor-pointer dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700"
           >
-            <span className="text-xs font-bold text-gray-900">
+            <span className="text-xs font-bold text-gray-900 dark:text-gray-100">
               Soal {activeNo} / {total}
             </span>
-            <span className="text-[10px] text-gray-500">Pilih Soal</span>
+            <span className="text-[10px] text-gray-500 dark:text-gray-400">Pilih Soal</span>
           </button>
 
           <Button

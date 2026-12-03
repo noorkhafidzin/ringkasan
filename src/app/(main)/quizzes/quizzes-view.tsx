@@ -52,8 +52,8 @@ export function QuizzesView({ data }: QuizzesViewProps) {
               onClick={() => setSelectedSubject("all")}
               className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                 selectedSubject === "all"
-                  ? "bg-gray-900 text-white"
-                  : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                  ? "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
+                  : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
               }`}
             >
               Semua ({data.totalQuizzes})
@@ -66,7 +66,7 @@ export function QuizzesView({ data }: QuizzesViewProps) {
                 className={`min-h-[44px] rounded-xl px-4 py-2 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
                   selectedSubject === sub.id
                     ? "bg-primary-600 text-white"
-                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                    : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
                 }`}
               >
                 {sub.name} ({sub.count})
@@ -77,22 +77,22 @@ export function QuizzesView({ data }: QuizzesViewProps) {
 
         {/* Daftar Quiz */}
         {filteredItems.length === 0 ? (
-          <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400">
+          <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center text-sm text-gray-400 dark:border-gray-800 dark:text-gray-500">
             Tidak ada set latihan pada kategori ini.
           </div>
         ) : (
           <div className="flex flex-col gap-3">
             {filteredItems.map((quiz) => (
-              <Card key={quiz.id} className="p-4 flex flex-col gap-3 hover:border-primary-200 transition-colors">
+              <Card key={quiz.id} className="p-4 flex flex-col gap-3 hover:border-primary-200 transition-colors dark:hover:border-primary-700">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-semibold text-primary-600 uppercase tracking-wide">
+                    <span className="text-[11px] font-semibold text-primary-600 uppercase tracking-wide dark:text-primary-400">
                       {quiz.subjectName}
                     </span>
-                    <h3 className="font-semibold text-gray-900 text-base leading-snug mt-0.5">
+                    <h3 className="font-semibold text-gray-900 text-base leading-snug mt-0.5 dark:text-gray-100">
                       {quiz.title}
                     </h3>
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">
                       {quiz.questionCount} soal · {quiz.totalAttempts} kali dicoba
                     </p>
                   </div>
@@ -117,8 +117,8 @@ export function QuizzesView({ data }: QuizzesViewProps) {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between border-t border-gray-100 pt-3 gap-2">
-                  <span className="text-xs text-gray-400">
+                <div className="flex items-center justify-between border-t border-gray-100 pt-3 gap-2 dark:border-gray-800">
+                  <span className="text-xs text-gray-400 dark:text-gray-500">
                     {quiz.latestDate ? `Terakhir: ${formatDate(quiz.latestDate)}` : "Belum ada riwayat"}
                   </span>
 

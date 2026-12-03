@@ -53,7 +53,7 @@ export function EditSummaryForm({ id, subjectId, title, content: initialContent 
         />
 
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
         )}
@@ -75,7 +75,7 @@ export function EditSummaryForm({ id, subjectId, title, content: initialContent 
       </form>
 
       <Dialog open={showDelete} onClose={() => setShowDelete(false)} title="Hapus Ringkasan?">
-        <p className="text-sm text-gray-600">Ringkasan ini akan dihapus permanen.</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">Ringkasan ini akan dihapus permanen.</p>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setShowDelete(false)}>Batal</Button>
           <Button variant="danger" onClick={handleDelete} disabled={isPending}>Hapus</Button>

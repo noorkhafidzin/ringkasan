@@ -54,7 +54,7 @@ export default async function SubjectPage({ params }: Props) {
         }
       />
       <div className="mx-auto max-w-lg p-4">
-        <Suspense fallback={<div className="p-8 text-center text-sm text-gray-400">Memuat materi...</div>}>
+        <Suspense fallback={<div className="p-8 text-center text-sm text-gray-400 dark:text-gray-500">Memuat materi...</div>}>
           <SubjectTabs
             subjectId={subjectId}
             summaries={summaryList.map((s) => ({

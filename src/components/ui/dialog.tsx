@@ -46,7 +46,7 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
     <dialog
       ref={ref}
       className={cn(
-        "m-auto w-full max-w-md rounded-xl bg-white p-6 shadow-xl backdrop:bg-black/50",
+        "m-auto w-full max-w-md rounded-xl bg-white p-6 shadow-xl backdrop:bg-black/50 dark:border dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100",
         "open:flex open:flex-col open:gap-4",
         className,
       )}

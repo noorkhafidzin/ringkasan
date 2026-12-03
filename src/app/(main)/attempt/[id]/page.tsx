@@ -68,31 +68,31 @@ export default async function AttemptPage({ params }: Props) {
       <div className="mx-auto max-w-lg p-4 flex flex-col gap-5 pb-10">
         {/* Score card */}
         <Card className="p-6 text-center">
-          <p className="text-sm text-gray-500 mb-1">{quiz?.title}</p>
+          <p className="text-sm text-gray-500 mb-1 dark:text-gray-400">{quiz?.title}</p>
           <div
             className={`text-6xl font-bold mb-3 ${
               attempt.score >= 80
-                ? "text-green-600"
+                ? "text-green-600 dark:text-green-400"
                 : attempt.score >= 60
-                ? "text-yellow-600"
-                : "text-red-600"
+                ? "text-yellow-600 dark:text-yellow-400"
+                : "text-red-600 dark:text-red-400"
             }`}
           >
             {attempt.score}
           </div>
-          <p className="text-sm text-gray-400">{formatDate(attempt.createdAt)}</p>
+          <p className="text-sm text-gray-400 dark:text-gray-500">{formatDate(attempt.createdAt)}</p>
           <div className="mt-4 grid grid-cols-3 gap-3">
-            <div className="rounded-xl bg-green-50 p-3">
-              <p className="text-2xl font-bold text-green-700">{correctCount}</p>
-              <p className="text-xs text-green-600">Benar</p>
+            <div className="rounded-xl bg-green-50 p-3 dark:bg-green-950/40">
+              <p className="text-2xl font-bold text-green-700 dark:text-green-300">{correctCount}</p>
+              <p className="text-xs text-green-600 dark:text-green-400">Benar</p>
             </div>
-            <div className="rounded-xl bg-red-50 p-3">
-              <p className="text-2xl font-bold text-red-700">{wrongCount}</p>
-              <p className="text-xs text-red-600">Salah</p>
+            <div className="rounded-xl bg-red-50 p-3 dark:bg-red-950/40">
+              <p className="text-2xl font-bold text-red-700 dark:text-red-300">{wrongCount}</p>
+              <p className="text-xs text-red-600 dark:text-red-400">Salah</p>
             </div>
-            <div className="rounded-xl bg-gray-50 p-3">
-              <p className="text-2xl font-bold text-gray-700">{emptyCount}</p>
-              <p className="text-xs text-gray-500">Kosong</p>
+            <div className="rounded-xl bg-gray-50 p-3 dark:bg-gray-800/60">
+              <p className="text-2xl font-bold text-gray-700 dark:text-gray-300">{emptyCount}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">Kosong</p>
             </div>
           </div>
         </Card>
@@ -108,11 +108,11 @@ export default async function AttemptPage({ params }: Props) {
 
             return (
               <Link key={q.id} href={`/attempt/${id}/review#soal-${idx + 1}`}>
-                <Card className="flex items-center gap-3 p-4 hover:border-primary-200 transition-all">
+                <Card className="flex items-center gap-3 p-4 hover:border-primary-200 transition-all dark:hover:border-primary-700">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center">
                     {isCorrect && <CheckCircle2 size={22} className="text-green-500" />}
-                    {isWrong && <XCircle size={22} className="text-red-500" />}
-                    {isEmpty && <MinusCircle size={22} className="text-gray-300" />}
+                    {isWrong && <XCircle size={22} className="text-red-500 dark:text-red-400" />}
+                    {isEmpty && <MinusCircle size={22} className="text-gray-300 dark:text-gray-600" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm truncate">

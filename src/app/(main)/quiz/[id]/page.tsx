@@ -67,12 +67,12 @@ export default async function QuizDetailPage({ params }: Props) {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3">
           <Card className="p-4 text-center">
-            <p className="text-3xl font-bold text-primary-600">{questionCount}</p>
-            <p className="text-xs text-gray-500 mt-1">soal</p>
+            <p className="text-3xl font-bold text-primary-600 dark:text-primary-400">{questionCount}</p>
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">soal</p>
           </Card>
           <Card className="p-4 text-center">
-            <p className="text-3xl font-bold text-green-600">{attemptList.length}</p>
-            <p className="text-xs text-gray-500 mt-1">percobaan</p>
+            <p className="text-3xl font-bold text-green-600 dark:text-green-400">{attemptList.length}</p>
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">percobaan</p>
           </Card>
         </div>
 
@@ -80,7 +80,7 @@ export default async function QuizDetailPage({ params }: Props) {
         {questionCount > 0 ? (
           <QuizStartAction quizId={id} />
         ) : (
-          <div className="rounded-xl border-2 border-dashed border-gray-200 p-6 text-center text-sm text-gray-400">
+          <div className="rounded-xl border-2 border-dashed border-gray-200 p-6 text-center text-sm text-gray-400 dark:border-gray-800 dark:text-gray-500">
             Tambahkan soal terlebih dahulu sebelum memulai latihan.
             <div className="mt-3">
               <Link href={`/quiz/${id}/edit`}>
@@ -97,17 +97,17 @@ export default async function QuizDetailPage({ params }: Props) {
         {attemptList.length > 0 && (
           <div className="flex flex-col gap-3">
             <h2 className="font-semibold flex items-center gap-2">
-              <Clock size={16} className="text-gray-400" />
+              <Clock size={16} className="text-gray-400 dark:text-gray-500" />
               Riwayat Percobaan
             </h2>
             {attemptList.map((attempt) => (
               <Link key={attempt.id} href={`/attempt/${attempt.id}`}>
-                <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-yellow-100">
-                    <Trophy size={18} className="text-yellow-600" />
+                <Card className="flex items-center gap-3 p-4 hover:border-primary-200 hover:shadow-md transition-all dark:hover:border-primary-700">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-yellow-100 dark:bg-yellow-950/50">
+                    <Trophy size={18} className="text-yellow-600 dark:text-yellow-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-400">{formatDate(attempt.createdAt)}</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(attempt.createdAt)}</p>
                   </div>
                   <Badge
                     variant={

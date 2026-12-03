@@ -18,8 +18,9 @@ type HastNode = {
 };
 
 const PRE_CLASS =
-  "my-3 max-w-full overflow-x-auto rounded-xl bg-gray-900 p-3 text-xs leading-relaxed text-gray-100";
-const IMG_CLASS = "block h-auto max-w-full rounded-lg border border-gray-200";
+  "my-3 max-w-full overflow-x-auto rounded-xl border border-gray-800 bg-gray-900 p-3 text-xs leading-relaxed text-gray-100 dark:border-gray-700 dark:bg-black/60";
+const IMG_CLASS =
+  "block h-auto max-w-full rounded-lg border border-gray-200 dark:border-gray-800";
 
 const MAX_CACHE_ENTRIES = 500;
 const htmlCache = new Map<string, string>();
