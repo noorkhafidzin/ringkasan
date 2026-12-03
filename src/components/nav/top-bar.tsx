@@ -24,11 +24,11 @@ export function TopBar({
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 flex h-14 items-center border-b border-gray-200/90 bg-white/95 px-3.5 sm:px-4 transition-shadow dark:border-gray-800 dark:bg-gray-950/95",
+        "sticky top-0 z-30 flex h-14 items-center border-b border-gray-200/90 bg-white/95 px-0 transition-shadow dark:border-gray-800 dark:bg-gray-950/95",
         className,
       )}
     >
-      <div className={cn("mx-auto flex w-full max-w-5xl flex-1 min-w-0 items-center gap-2", contentClassName)}>
+      <div className={cn("mx-auto flex w-full max-w-5xl flex-1 min-w-0 items-center gap-2 px-3.5 sm:px-4", contentClassName)}>
         {left}
         <div className="flex-1 min-w-0">
           {subtitle && (

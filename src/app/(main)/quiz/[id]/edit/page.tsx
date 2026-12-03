@@ -31,6 +31,7 @@ export default async function QuizEditPage({ params }: Props) {
     <>
       <TopBar
         title="Kelola Soal"
+        contentClassName="max-w-2xl md:max-w-3xl"
         left={
           <Link href={`/quiz/${id}`}>
             <Button variant="ghost" size="icon-sm" aria-label="Kembali">
@@ -39,7 +40,7 @@ export default async function QuizEditPage({ params }: Props) {
           </Link>
         }
       />
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl p-4 md:max-w-3xl">
         <QuizEditor
           quizId={id}
           quizTitle={quiz.title}

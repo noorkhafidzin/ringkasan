@@ -56,6 +56,7 @@ export default async function AttemptPage({ params }: Props) {
     <>
       <TopBar
         title="Hasil Latihan"
+        contentClassName="max-w-lg md:max-w-2xl"
         left={
           <Link href={`/quiz/${attempt.quizId}`}>
             <Button variant="ghost" size="icon-sm" aria-label="Kembali">
@@ -65,7 +66,7 @@ export default async function AttemptPage({ params }: Props) {
         }
       />
 
-      <div className="mx-auto max-w-lg p-4 flex flex-col gap-5 pb-10">
+      <div className="mx-auto max-w-lg p-4 flex flex-col gap-5 pb-10 md:max-w-2xl">
         {/* Score card */}
         <Card className="p-6 text-center">
           <p className="text-sm text-gray-500 mb-1 dark:text-gray-400">{quiz?.title}</p>

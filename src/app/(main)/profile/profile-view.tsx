@@ -147,9 +147,9 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
 
   return (
     <>
-      <TopBar title="Profil & Pencapaian" />
+      <TopBar title="Profil & Pencapaian" contentClassName="max-w-lg md:max-w-3xl" />
 
-      <div className="mx-auto max-w-lg p-4 flex flex-col gap-4">
+      <div className="mx-auto max-w-lg p-4 flex flex-col gap-4 md:max-w-3xl">
         {/* Header Profil Singkat */}
         <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm">
           <div className="flex items-start gap-4">
@@ -203,7 +203,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
         {activeTab === "analysis" && (
           <div className="flex flex-col gap-4">
             {/* Kartu Ringkasan Metrik */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
                 <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Tingkat Kelulusan</p>
                 <div className="mt-1 flex items-baseline gap-1">

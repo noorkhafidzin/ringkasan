@@ -47,6 +47,7 @@ export default async function QuizDetailPage({ params }: Props) {
       <TopBar
         title={quiz.title}
         subtitle={subject?.name}
+        contentClassName="max-w-lg md:max-w-3xl"
         left={
           <Link href={`/s/${quiz.subjectId}?tab=latihan`}>
             <Button variant="ghost" size="icon-sm" aria-label={`Kembali ke ${subject?.name ?? "Mata Kuliah"}`}>
@@ -63,7 +64,7 @@ export default async function QuizDetailPage({ params }: Props) {
         }
       />
 
-      <div className="mx-auto max-w-lg p-4 flex flex-col gap-5">
+      <div className="mx-auto max-w-lg p-4 flex flex-col gap-5 md:max-w-3xl">
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3">
           <Card className="p-4 text-center">

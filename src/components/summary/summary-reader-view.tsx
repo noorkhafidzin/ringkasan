@@ -51,6 +51,7 @@ export function SummaryReaderView({
       <TopBar
         title={summary.title}
         subtitle={subjectName}
+        contentClassName="max-w-2xl"
         progress={<ReadingProgress />}
         left={
           <Link href={`/s/${summary.subjectId}`}>

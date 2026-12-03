@@ -57,7 +57,7 @@ export function SubjectList({ subjects }: SubjectListProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500 dark:text-gray-400">{subjects.length} matkul</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{subjects.length} Ringkasan</p>
         <Button size="sm" onClick={() => { setAdding(true); setError(""); }}>
           <Plus size={16} />
           Tambah
@@ -71,39 +71,43 @@ export function SubjectList({ subjects }: SubjectListProps) {
         </div>
       )}
 
-      {subjects.map((subject) => (
-        <Card key={subject.id} className="flex items-center gap-3 p-4">
-          <Link
-            href={`/s/${subject.id}`}
-            className="flex flex-1 items-center gap-3 min-w-0"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-950/50">
-              <BookOpen size={18} className="text-primary-600 dark:text-primary-400" />
-            </div>
-            <span className="truncate font-medium">{subject.name}</span>
-            <ChevronRight size={16} className="ml-auto shrink-0 text-gray-400 dark:text-gray-500" />
-          </Link>
-          <div className="flex shrink-0 gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => { setEditing(subject); setError(""); }}
-              aria-label="Edit"
-            >
-              <Pencil size={15} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-              onClick={() => setDeleting(subject)}
-              aria-label="Hapus"
-            >
-              <Trash2 size={15} />
-            </Button>
-          </div>
-        </Card>
-      ))}
+      {subjects.length > 0 && (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {subjects.map((subject) => (
+            <Card key={subject.id} className="flex items-center gap-3 p-4">
+              <Link
+                href={`/s/${subject.id}`}
+                className="flex flex-1 items-center gap-3 min-w-0"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 dark:bg-primary-950/50">
+                  <BookOpen size={18} className="text-primary-600 dark:text-primary-400" />
+                </div>
+                <span className="truncate font-medium">{subject.name}</span>
+                <ChevronRight size={16} className="ml-auto shrink-0 text-gray-400 dark:text-gray-500" />
+              </Link>
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => { setEditing(subject); setError(""); }}
+                  aria-label="Edit"
+                >
+                  <Pencil size={15} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                  onClick={() => setDeleting(subject)}
+                  aria-label="Hapus"
+                >
+                  <Trash2 size={15} />
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Dialog Tambah */}
       <Dialog open={adding} onClose={() => setAdding(false)} title="Tambah Matkul">

@@ -19,9 +19,10 @@ export default async function HomePage() {
       <TopBar
         title="Ringkasan Belajar"
         subtitle="Mata Kuliah & Pelajaran"
-        left={<AppLogo size={28} className="mr-0.5" />}
+        contentClassName="max-w-lg md:max-w-3xl"
+        left={<AppLogo size={28} className="mr-0.5 md:hidden" />}
       />
-      <div className="mx-auto max-w-lg p-4">
+      <div className="mx-auto max-w-lg p-4 md:max-w-3xl">
         <SubjectList subjects={data} />
       </div>
     </>

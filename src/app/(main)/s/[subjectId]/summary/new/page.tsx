@@ -27,6 +27,7 @@ export default async function NewSummaryPage({ params }: Props) {
     <>
       <TopBar
         title="Ringkasan Baru"
+        contentClassName="max-w-2xl md:max-w-3xl"
         left={
           <Link href={`/s/${subjectId}`}>
             <Button variant="ghost" size="icon-sm" aria-label="Kembali">
@@ -35,7 +36,7 @@ export default async function NewSummaryPage({ params }: Props) {
           </Link>
         }
       />
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl p-4 md:max-w-3xl">
         <NewSummaryForm subjectId={subjectId} subjectName={subject.name} />
       </div>
     </>

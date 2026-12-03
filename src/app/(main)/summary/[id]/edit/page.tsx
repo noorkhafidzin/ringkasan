@@ -24,6 +24,7 @@ export default async function EditSummaryPage({ params }: Props) {
     <>
       <TopBar
         title="Edit Ringkasan"
+        contentClassName="max-w-2xl md:max-w-3xl"
         left={
           <Link href={`/summary/${id}`}>
             <Button variant="ghost" size="icon-sm" aria-label="Kembali">
@@ -32,7 +33,7 @@ export default async function EditSummaryPage({ params }: Props) {
           </Link>
         }
       />
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl p-4 md:max-w-3xl">
         <EditSummaryForm
           id={id}
           subjectId={summary.subjectId}

@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui. Fase 1 (shell dan navigasi) selesai dan terverifikasi. Fase 2 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui. Fase 1 (shell dan navigasi) dan Fase 2 (lebar halaman) selesai dan terverifikasi. Fase 3 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
 
 ## 1. Understanding Summary
 
@@ -45,7 +45,7 @@ Status: desain disetujui. Fase 1 (shell dan navigasi) selesai dan terverifikasi.
 - Home, daftar matkul, daftar latihan, detail quiz, dan profile: `max-w-lg md:max-w-3xl`.
 - Detail attempt: `max-w-lg md:max-w-2xl` karena isinya ringkasan skor, bukan bacaan panjang.
 - Form ringkasan baru dan edit: `max-w-2xl md:max-w-3xl`.
-- Daftar matkul: `md:grid md:grid-cols-2 md:gap-3`, kartu tetap satu komponen.
+- Daftar matkul: `md:grid-cols-1 lg:grid-cols-2`, karena dua kolom pada viewport 768 hanya menyisakan sekitar 250px per kartu.
 - Kartu metrik profile: `lg:grid-cols-4` untuk empat metrik yang sudah ada. Angka dan label tidak berubah.
 - Form dan editor tetap satu kolom. Pratinjau berdampingan tidak masuk lingkup ini.
 
@@ -77,7 +77,7 @@ Status: desain disetujui. Fase 1 (shell dan navigasi) selesai dan terverifikasi.
 
 ### Top bar
 
-- `top-bar.tsx`: isi header dibungkus `mx-auto w-full max-w-5xl` agar judul dan aksi sejajar dengan kontainer terlebar. Latar dan border tetap full-bleed.
+- `top-bar.tsx`: latar dan border tetap full-bleed, sedangkan baris isi memakai `mx-auto w-full max-w-5xl px-4` dan bisa ditimpa lewat `contentClassName` agar judul sejajar dengan kontainer halaman.
 - Tidak ada perubahan pada tombol kembali, subtitle, progress bar, atau perilaku sticky.
 
 ## 4. Data Flow
@@ -124,16 +124,19 @@ Tidak ada fitur AI dalam desain ini.
 | 12 | `isImmersivePath` memakai regex eksplisit | `pathname.includes(...)` | Menghindari salah tangkap rute lain di masa depan |
 | 13 | `TopBar` menerima `contentClassName` | Memaksa satu `max-w-5xl` global | Halaman bisa menyelaraskan judul dengan kontainer masing-masing |
 | 14 | Artikel reader tetap `max-w-2xl` sampai `xl` | Melebar penuh di `lg` | Baris baca tetap nyaman saat rail TOC belum muncul |
+| 15 | Daftar matkul dua kolom di `lg` | Dua kolom di `md` | Pada viewport 768 dua kartu hanya sekitar 250px dan judul terpotong |
+| 16 | Padding horizontal `TopBar` dipindah ke baris dalam | Padding tetap di `header` | Lebar baris dan kontainer halaman bisa benar-benar sejajar |
 
 ## 8. Risks and Mitigations
 
 | Risiko | Mitigasi | Status |
 |---|---|---|
-| Judul top bar tidak sejajar dengan kontainer halaman | `TopBar` mendapat prop `contentClassName`; tiap halaman mengirim lebar yang sama dengan kontainernya | Mitigasi siap di Fase 1, dipakai di Fase 2 |
+| Judul top bar tidak sejajar dengan kontainer halaman | `TopBar` memakai `contentClassName` yang sama dengan kontainer, dan padding dipindah ke baris dalam | Selesai di Fase 2 |
 | Sidebar 240px menyisakan 528px di viewport 768 | Sidebar 224px di `md`, 240px hanya di `lg`; padding konten mengikuti | Mitigasi siap di Fase 1 |
 | Deteksi immersive salah tangkap rute lain | `isImmersivePath()` memakai regex eksplisit untuk `/quiz/:id/play` dan `/attempt/:id/review` | Mitigasi siap di Fase 1 |
 | Reader 1024 sampai 1279 tanpa rail TOC terasa terlalu lebar | Artikel tetap dibatasi `max-w-2xl` sampai `xl` | Mitigasi siap di Fase 3 |
 | `AppShell` client membungkus halaman dan berisiko menyeret data fetching | `AppShell` tidak melakukan fetch dan tidak menerima data; `children` tetap server component yang dikirim sebagai prop | Mitigasi siap di Fase 1 |
+| Dua kolom daftar matkul terlalu sempit di viewport 768 | Grid dua kolom baru aktif di `lg`; pada `md` kartu tetap satu kolom | Selesai di Fase 2 |
 | Bottom nav bisa muncul di tablet atau saat rotasi | `md:hidden` pada elemen `nav`, diuji pada 768 dan 1024 px serta rotasi | Verifikasi di Fase 6 |
 | Rail TOC memakai observer ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Mitigasi siap di Fase 3 |
 
@@ -152,7 +155,7 @@ Tidak ada fitur AI dalam desain ini.
 
 1. Sesuaikan kontainer di home, `subject-list`, halaman matkul, `subject-tabs`, `quizzes-view`, detail quiz, attempt, dan profile.
 2. Sembunyikan logo di `TopBar` beranda pada `md` ke atas agar brand tidak tampil dua kali bersama sidebar.
-3. Ubah daftar matkul menjadi dua kolom di `md`.
+3. Ubah daftar matkul menjadi dua kolom di `lg` (pada 768 sidebar menyisakan ruang terlalu sempit untuk dua kartu).
 4. Ubah kartu metrik profile menjadi empat kolom di `lg`.
 5. Sesuaikan kontainer form ringkasan baru, edit ringkasan, dan editor quiz.
 
@@ -199,6 +202,9 @@ Tidak ada fitur AI dalam desain ini.
 - [x] Sidebar dan bottom nav menyembunyikan diri di `/play` dan `/review`.
 - [x] Skip link terlihat saat fokus keyboard dan melompat ke `#content`.
 - [x] Tidak ada overflow horizontal di 390, 768, 1024, 1280, dan 1440 px.
+- [x] Kontainer halaman melebar di `md` dan judul top bar sejajar dengan kontainer.
+- [x] Daftar matkul dua kolom di `lg` dan kartu metrik profile empat kolom di `lg`.
+- [x] Label jumlah di beranda berbunyi "N Ringkasan".
 - [ ] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
 - [ ] Floating TOC tetap berfungsi di bawah 1280px.
 - [ ] Quiz dan review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
