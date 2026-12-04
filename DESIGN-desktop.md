@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), dan Fase 3 (reader dan rail TOC) selesai dan terverifikasi. Fase 4 sampai 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), dan Fase 4 (panel quiz) selesai dan terverifikasi. Fase 5 dan 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
 
 ## 1. Understanding Summary
 
@@ -126,6 +126,7 @@ Tidak ada fitur AI dalam desain ini.
 | 14 | Artikel reader tetap `max-w-2xl` sampai `xl` | Melebar penuh di `lg` | Baris baca tetap nyaman saat rail TOC belum muncul |
 | 15 | Daftar matkul dua kolom di `lg` | Dua kolom di `md` | Pada viewport 768 dua kartu hanya sekitar 250px dan judul terpotong |
 | 16 | Padding horizontal `TopBar` dipindah ke baris dalam | Padding tetap di `header` | Lebar baris dan kontainer halaman bisa benar-benar sejajar |
+| 17 | Restore `sessionStorage` quiz lewat layout effect, bukan initializer render | Tetap membaca storage saat render | Menghilangkan hydration mismatch yang membuat kelas `dark` hilang di rute play |
 
 ## 8. Risks and Mitigations
 
@@ -140,6 +141,7 @@ Tidak ada fitur AI dalam desain ini.
 | Bottom nav bisa muncul di tablet atau saat rotasi | `md:hidden` pada elemen `nav`, diuji pada 768 dan 1024 px serta rotasi | Verifikasi di Fase 6 |
 | Rail dan floating TOC memakai pelacak ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Selesai di Fase 3 |
 | Penanda heading aktif basi saat halaman mencapai dasar | Pelacak scroll memilih heading terakhir di atas 96px, bukan intersection band | Selesai di Fase 3 |
+| Hydration mismatch quiz menghapus kelas `dark` saat halaman dimuat langsung | Urutan dan jawaban dipulihkan di layout effect setelah render server yang identik, sebelum paint | Selesai di Fase 4 |
 
 ## 9. Implementation Plan
 
@@ -169,9 +171,10 @@ Tidak ada fitur AI dalam desain ini.
 
 ### Fase 4: Quiz player
 
-1. Bungkus isi soal dalam grid `lg`.
-2. Sembunyikan strip nomor dan bilah aksi bawah di `lg`.
+1. Bungkus isi soal dalam grid `lg` dan samakan baris header dengan kontainer `lg:max-w-5xl`.
+2. Sembunyikan strip nomor, progress bar tipis, dan bilah aksi bawah di `lg`; tombol Selesai header tetap untuk mobile.
 3. Tambah panel kanan sticky berisi grid nomor, progress, dan aksi.
+4. Pindahkan pemulihan `sessionStorage` ke layout effect agar render server dan klien identik, tanpa hydration mismatch dan tanpa kehilangan kelas `dark`.
 
 ### Fase 5: Review pembahasan
 
@@ -209,7 +212,8 @@ Tidak ada fitur AI dalam desain ini.
 - [x] Label jumlah di beranda berbunyi "N Ringkasan".
 - [x] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
 - [x] Floating TOC tetap berfungsi di bawah 1280px.
-- [ ] Quiz dan review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
+- [x] Quiz menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
+- [ ] Review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
 - [x] Semua surface baru punya varian dark mode yang terbaca.
 - [x] Target sentuh mobile tetap minimal 44px.
 - [x] `tsc`, `npm test`, dan `npm run build` lulus tanpa kenaikan bundle yang berarti.
