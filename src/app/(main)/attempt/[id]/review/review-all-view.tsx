@@ -174,7 +174,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                     type="button"
                     onClick={() => goTo(item.no)}
                     className={cn(
-                      "flex flex-col items-center justify-center rounded-xl p-2.5 text-xs font-bold transition-all min-h-[44px] cursor-pointer border",
+                      "flex flex-col items-center justify-center rounded-xl p-2.5 text-xs font-bold transition-all min-h-[44px] cursor-pointer border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                       isCurrent && "ring-2 ring-primary-600 ring-offset-1",
                       isCorrect && "bg-green-50 text-green-700 border-green-200 hover:bg-green-100 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300 dark:hover:bg-green-900/50",
                       isWrong && "bg-red-50 text-red-700 border-red-200 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-900/50",
@@ -371,7 +371,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
                   aria-label={`Pindah ke soal ${item.no}`}
                   aria-current={isCurrent ? "true" : undefined}
                   className={cn(
-                    "flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer",
+                    "flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     isCurrent && "ring-2 ring-primary-500 ring-offset-1 dark:ring-offset-gray-900",
                     isCorrect &&
                       "border-green-300 bg-green-50 text-green-700 hover:bg-green-100 dark:border-green-800 dark:bg-green-950/50 dark:text-green-300 dark:hover:bg-green-900/50",

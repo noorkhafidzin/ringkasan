@@ -166,7 +166,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
               type="button"
               onClick={() => setCurrent(i)}
               className={cn(
-                "h-8 min-w-[32px] px-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center justify-center border",
+                "h-8 min-w-[32px] px-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                 isCurrent
                   ? "border-primary-600 bg-primary-600 text-white shadow-sm ring-2 ring-primary-200 dark:ring-primary-800"
                   : isAnswered
@@ -206,7 +206,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                   type="button"
                   onClick={() => select(i)}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px] cursor-pointer",
+                    "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     selected
                       ? "border-primary-500 bg-primary-50 shadow-sm dark:bg-primary-950/40"
                       : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30",
@@ -258,7 +258,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                   aria-label={`Pindah ke soal ${i + 1}`}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer",
+                    "flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     isCurrent
                       ? "border-primary-600 bg-primary-600 text-white shadow-sm"
                       : isAnswered

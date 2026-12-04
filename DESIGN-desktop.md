@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), Fase 4 (panel quiz), dan Fase 5 (panel review) selesai dan terverifikasi. Fase 6 (verifikasi akhir) belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui dan seluruh fase selesai. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), Fase 4 (panel quiz), Fase 5 (panel review), dan Fase 6 (verifikasi akhir) sudah dikerjakan dan terverifikasi. Versi aplikasi tetap `0.1.1`.
 
 ## 1. Understanding Summary
 
@@ -203,6 +203,8 @@ Tidak ada fitur AI dalam desain ini.
 7. Uji alur quiz: pilih jawaban, pindah soal dari panel, submit, dan lihat review.
 8. Pastikan bottom nav hilang di `md` dan tetap utuh di mobile, termasuk saat scroll dan di rute immersive.
 9. Commit ke `dev` setelah verifikasi. Tanpa perubahan versi.
+
+Hasil Fase 6: `tsc` bersih, `npm test` 6/6, dan `npm run build` lulus. Bundle akhir `/summary/[id]` 120 kB, `/attempt/[id]` 108 kB, `/attempt/[id]/review` 121 kB, `/quiz/[id]/play` 117 kB, `/quizzes` 119 kB, `/profile` 124 kB, shared 103 kB. Semua halaman diuji pada 390, 768, 1024, 1280, dan 1440 px dalam mode terang dan gelap, tanpa overflow horizontal. Alur quiz dari menjawab 10 soal, submit, halaman hasil, sampai panel review berjalan. Fokus keyboard pada sidebar, rail TOC, panel quiz, dan panel review memakai outline 2px.
 
 ## 10. Verification Checklist
 

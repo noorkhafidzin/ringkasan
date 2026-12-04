@@ -36,7 +36,7 @@ export function Sidebar() {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+              "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
               active
                 ? "bg-primary-50 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300"
                 : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100",
@@ -52,7 +52,7 @@ export function Sidebar() {
         <form action={logoutAction}>
           <button
             type="submit"
-            className="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+            className="flex min-h-[44px] w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:bg-red-950/40 dark:hover:text-red-400"
           >
             <LogOut size={18} strokeWidth={1.8} className="shrink-0" />
             <span>Keluar</span>
