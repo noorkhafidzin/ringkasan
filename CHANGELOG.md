@@ -2,6 +2,34 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [0.2.0] - 2026-12-04
+
+Tampilan desktop, mode gelap, dan penyempurnaan alur baca serta pembahasan.
+
+### Ditambahkan
+- App shell desktop dengan sidebar tetap berisi Ringkasan, Latihan, Profile, dan Keluar, tampil mulai 768px.
+- Rail daftar isi di sisi kanan halaman baca pada 1280px ke atas, lengkap dengan penanda heading aktif dan tombol kembali ke atas.
+- Panel kanan permanen pada halaman pengerjaan quiz dan pembahasan berisi grid nomor, progress atau status jawaban, dan aksi navigasi.
+- Mode gelap dengan toggle di halaman Profil dan preferensi tersimpan di browser.
+- Halaman pembahasan kontinu dengan navigasi sebelumnya/berikutnya, menggantikan tampilan per butir.
+- Pengurutan ulang ringkasan dalam satu mata kuliah, filter pada daftar mata kuliah, serta navigasi antarringkasan.
+- Ikon aplikasi dan favicon SVG khusus, termasuk manifest web app.
+- Skeleton loading pada halaman baca dan bilah progress baca yang mengikuti scroll.
+
+### Diubah
+- Kontainer halaman melebar di desktop: reader `max-w-5xl`, halaman hasil `max-w-2xl`, dan form atau editor `max-w-3xl`.
+- Daftar mata kuliah menjadi dua kolom di 1024px ke atas dan kartu metrik profil menjadi empat kolom.
+- Bilah navigasi bawah hanya tampil di mobile; desktop memakai sidebar.
+- Judul top bar disejajarkan dengan kontainer konten dan label jumlah di beranda menjadi "N Ringkasan".
+- Markdown ringkasan dan soal dirender di server agar halaman lebih ringan dan tidak memicu re-render saat scroll.
+- Berkas gambar ringkasan disajikan dengan cache privat.
+
+### Diperbaiki
+- Hydration mismatch pada halaman quiz yang menghapus kelas dark mode saat halaman dimuat langsung; pemulihan `sessionStorage` dipindah ke layout effect.
+- Penanda heading dan soal aktif yang basi saat halaman mencapai dasar, diganti pelacak scroll berbasis `requestAnimationFrame`.
+- Elemen `<main>` bersarang pada halaman quiz diganti `<div>`.
+- Overflow horizontal pada kanvas dijaga lewat `overflow-x: clip` tanpa merusak elemen sticky.
+
 ## [0.1.1] - 2026-11-30
 
 Dukungan gambar pada ringkasan materi.

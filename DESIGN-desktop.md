@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui dan seluruh fase selesai. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), Fase 4 (panel quiz), Fase 5 (panel review), dan Fase 6 (verifikasi akhir) sudah dikerjakan dan terverifikasi. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui dan seluruh fase selesai. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), Fase 4 (panel quiz), Fase 5 (panel review), dan Fase 6 (verifikasi akhir) sudah dikerjakan dan terverifikasi. Versi aplikasi dinaikkan menjadi `0.2.0` setelah seluruh fase selesai.
 
 ## 1. Understanding Summary
 
