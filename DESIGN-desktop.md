@@ -2,7 +2,7 @@
 
 Tanggal: 3 Desember 2026
 
-Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), dan Fase 4 (panel quiz) selesai dan terverifikasi. Fase 5 dan 6 belum dikerjakan. Versi aplikasi tetap `0.1.1`.
+Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), Fase 3 (reader dan rail TOC), Fase 4 (panel quiz), dan Fase 5 (panel review) selesai dan terverifikasi. Fase 6 (verifikasi akhir) belum dikerjakan. Versi aplikasi tetap `0.1.1`.
 
 ## 1. Understanding Summary
 
@@ -74,6 +74,7 @@ Status: desain disetujui. Fase 1 (shell dan navigasi), Fase 2 (lebar halaman), F
 - Panel kanan `hidden lg:flex sticky top-20` berisi grid nomor, status benar/salah/kosong, dan skor. Memakai `activeNo`, `goTo`, dan data item yang sudah ada.
 - Bilah navigasi bawah dan tombol "Daftar Soal" di header diberi `lg:hidden`. Drawer tetap dipakai di mobile.
 - Daftar soal tetap dirender sebagai satu alur scroll seperti sekarang, jadi perilaku pembacaan tidak berubah.
+- Penanda soal aktif memakai satu listener scroll ber-throttle `requestAnimationFrame`, bukan `IntersectionObserver`. Saat halaman mencapai dasar, soal terakhir langsung menjadi aktif.
 
 ### Top bar
 
@@ -127,6 +128,7 @@ Tidak ada fitur AI dalam desain ini.
 | 15 | Daftar matkul dua kolom di `lg` | Dua kolom di `md` | Pada viewport 768 dua kartu hanya sekitar 250px dan judul terpotong |
 | 16 | Padding horizontal `TopBar` dipindah ke baris dalam | Padding tetap di `header` | Lebar baris dan kontainer halaman bisa benar-benar sejajar |
 | 17 | Restore `sessionStorage` quiz lewat layout effect, bukan initializer render | Tetap membaca storage saat render | Menghilangkan hydration mismatch yang membuat kelas `dark` hilang di rute play |
+| 18 | Review memakai scroll tracker dengan aturan dasar halaman | `IntersectionObserver` dengan band sempit | Penanda soal terakhir tetap benar saat halaman tidak bisa digulir lagi |
 
 ## 8. Risks and Mitigations
 
@@ -142,6 +144,7 @@ Tidak ada fitur AI dalam desain ini.
 | Rail dan floating TOC memakai pelacak ganda | Satu `SummaryToc` merender rail dan floating dari state yang sama | Selesai di Fase 3 |
 | Penanda heading aktif basi saat halaman mencapai dasar | Pelacak scroll memilih heading terakhir di atas 96px, bukan intersection band | Selesai di Fase 3 |
 | Hydration mismatch quiz menghapus kelas `dark` saat halaman dimuat langsung | Urutan dan jawaban dipulihkan di layout effect setelah render server yang identik, sebelum paint | Selesai di Fase 4 |
+| Penanda soal review basi di dasar halaman | Scroll tracker memilih soal terakhir di atas 96px dan memaksa soal terakhir aktif saat mencapai dasar | Selesai di Fase 5 |
 
 ## 9. Implementation Plan
 
@@ -178,9 +181,10 @@ Tidak ada fitur AI dalam desain ini.
 
 ### Fase 5: Review pembahasan
 
-1. Ubah kontainer menjadi grid `lg`.
-2. Sembunyikan bilah bawah dan tombol daftar soal di `lg`.
-3. Tambah panel kanan sticky berisi grid status dan skor.
+1. Ubah kontainer menjadi grid `lg` dan samakan `contentClassName` TopBar dengan `max-w-lg lg:max-w-5xl`.
+2. Sembunyikan bilah bawah dan tombol daftar soal di `lg`; drawer tetap untuk mobile.
+3. Tambah panel kanan sticky berisi grid status, skor, dan hitungan benar/salah/kosong.
+4. Ganti penanda aktif berbasis `IntersectionObserver` dengan scroll tracker yang juga menangani posisi dasar halaman.
 
 ### Fase 6: Verifikasi
 
@@ -213,7 +217,7 @@ Tidak ada fitur AI dalam desain ini.
 - [x] Reader menampilkan rail TOC di 1280px ke atas dengan heading aktif yang benar.
 - [x] Floating TOC tetap berfungsi di bawah 1280px.
 - [x] Quiz menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
-- [ ] Review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
+- [x] Review menampilkan panel kanan di 1024px ke atas; aksi mobile tetap berfungsi di bawahnya.
 - [x] Semua surface baru punya varian dark mode yang terbaca.
 - [x] Target sentuh mobile tetap minimal 44px.
 - [x] `tsc`, `npm test`, dan `npm run build` lulus tanpa kenaikan bundle yang berarti.
