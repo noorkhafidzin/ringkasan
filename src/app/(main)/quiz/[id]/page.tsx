@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Pencil, Clock, Trophy } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { QuizStartAction } from "./quiz-start-action";
+import { QuizPrintMenu } from "./print-menu";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -56,11 +57,14 @@ export default async function QuizDetailPage({ params }: Props) {
           </Link>
         }
         right={
-          <Link href={`/quiz/${id}/edit`}>
-            <Button variant="ghost" size="icon-sm" aria-label="Edit soal">
-              <Pencil size={16} />
-            </Button>
-          </Link>
+          <div className="flex items-center gap-0.5">
+            <QuizPrintMenu quizId={id} />
+            <Link href={`/quiz/${id}/edit`}>
+              <Button variant="ghost" size="icon-sm" aria-label="Edit soal">
+                <Pencil size={16} />
+              </Button>
+            </Link>
+          </div>
         }
       />
 

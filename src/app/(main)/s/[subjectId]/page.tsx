@@ -7,7 +7,7 @@ import { subjects, summaries, quizzes } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, ChevronRight, FileText, ListChecks } from "lucide-react";
+import { ArrowLeft, Plus, ChevronRight, FileText, ListChecks, Zap } from "lucide-react";
 import { SubjectTabs } from "./subject-tabs";
 import { formatDate, truncate } from "@/lib/utils";
 
@@ -54,6 +54,14 @@ export default async function SubjectPage({ params }: Props) {
           <Link href="/">
             <Button variant="ghost" size="icon-sm" aria-label="Kembali">
               <ArrowLeft size={18} />
+            </Button>
+          </Link>
+        }
+        right={
+          <Link href={`/s/${subjectId}/sks`}>
+            <Button variant="ghost" size="sm" aria-label="Sistem Kebut Semalam">
+              <Zap size={15} />
+              SKS
             </Button>
           </Link>
         }

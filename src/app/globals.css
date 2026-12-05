@@ -51,3 +51,88 @@ body {
   max-width: 100%;
 }
 
+/* Print preview: paper-only pages (summary, quiz, SKS). */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    max-width: none;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-doc {
+    background: #fff !important;
+  }
+
+  .print-paper {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-paper h1,
+  .print-paper h2,
+  .print-paper h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-paper .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .print-paper table {
+    width: 100% !important;
+  }
+
+  .print-paper img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  .katex-display {
+    overflow: visible !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+
+  pre {
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+}
+

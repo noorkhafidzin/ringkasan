@@ -4,8 +4,6 @@ Versi: 0.2.0
 
 Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) serta mengerjakan latihan soal pilihan ganda dengan pembahasan per butir. Seluruh data tersimpan secara mandiri (self-hosted) pada database SQLite lokal tanpa ketergantungan layanan eksternal.
 
-Dokumen perancangan: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
-
 ---
 
 ## Fitur Utama
@@ -24,6 +22,10 @@ Dokumen perancangan: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
   - Pilihan ganda fleksibel (2 sampai 5 opsi), kunci jawaban, dan pembahasan Markdown.
   - Import massal dari format teks `Q: ... A) ... B) ... * Pembahasan: ...` dengan deteksi kesalahan format sebelum disimpan.
   - Import beberapa berkas soal sekaligus; setiap berkas menjadi satu set latihan dengan pratinjau jumlah soal dan masalah format per berkas.
+- **SKS dan Cetak:**
+  - Halaman SKS (Sistem Kebut Semalam) per mata kuliah: seluruh soal dan pembahasan dari semua set latihan dalam satu halaman baca cepat.
+  - Cetak ringkasan tanpa navigasi aplikasi, siap disimpan sebagai PDF.
+  - Cetak latihan dengan tiga pilihan: soal saja, soal + kunci jawaban ringkas di halaman akhir, atau soal + pembahasan lengkap.
 - **Mode Latihan Mobile-First:**
   - Format satu soal per layar dengan kartu jawaban berukuran sentuh nyaman (minimal 44px).
   - Urutan soal diacak secara default (*Fisher-Yates shuffle*) dengan opsi toggle jika ingin mengerjakan sesuai urutan asli.
@@ -83,6 +85,8 @@ Salin keluaran perintah tersebut ke variabel `AUTH_PASSWORD_HASH` di berkas `.en
 
 Password bawaan untuk pengembangan: `belajar123`.
 
+Jika aplikasi diakses dari perangkat lain di jaringan lokal lewat HTTP (misalnya `http://192.168.1.10:3000`), tambahkan `SESSION_COOKIE_SECURE="false"` pada berkas lingkungan agar cookie sesi tetap terkirim. Untuk akses HTTPS, biarkan `true` atau tidak diisi.
+
 ### 3. Migrasi Database dan Data Awal
 ```bash
 # Menjalankan migrasi tabel ke data/app.db
@@ -130,22 +134,43 @@ Ketentuan format:
 
 ## Deployment Produksi
 
-### 1. Image Docker Otomatis dari GitHub Actions
-Setiap kali kode didorong ke repositori GitHub, GitHub Actions akan membangun dan mengunggah image Docker ke GitHub Container Registry (GHCR). Aplikasi tidak perlu dibangun ulang di server.
+### 1. Docker Compose
+Gunakan berkas `docker-compose.yml` berikut di server:
 
-Aturan penandaan (tag) image:
-- Push ke branch `dev` menghasilkan image `:dev`.
-- Push ke branch `main` menghasilkan image `:latest`.
+```yaml
+services:
+  app:
+    image: ghcr.io/noorkhafidzin/ringkasan:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    environment:
+      - AUTH_PASSWORD_HASH=${AUTH_PASSWORD_HASH}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - APP_URL=${APP_URL:-http://localhost:3000}
+      - DATABASE_PATH=/app/data/app.db
+    env_file:
+      - .env
+```
 
-Alur kerja berada pada berkas `.github/workflows/docker-publish.yml`. Berkas `docker-compose.yml` di server sudah merujuk langsung ke `ghcr.io/noorkhafidzin/ringkasan:latest`. Untuk memakai kanal pengembangan, ubah tag menjadi `:dev`.
-
-Jika repositori GitHub bersifat privat, lakukan autentikasi sekali di server dengan perintah berikut menggunakan Personal Access Token yang memiliki hak baca paket:
+Salin `.env.example` menjadi `.env` di direktori yang sama dan isi nilainya. Jika image berada di GHCR privat, lakukan autentikasi sekali menggunakan Personal Access Token yang memiliki hak baca paket:
 
 ```bash
 echo TOKEN_KAMU | docker login ghcr.io -u USERNAME_GITHUB --password-stdin
 ```
 
 ### 2. Menjalankan di Server
+Jika server diakses lewat HTTP di jaringan lokal (bukan HTTPS), pastikan berkas `.env` memuat:
+
+```bash
+SESSION_COOKIE_SECURE="false"
+```
+
+Tanpa variabel ini, browser tidak akan mengirim cookie sesi dan login akan gagal. Untuk akses publik melalui HTTPS, biarkan `true` atau tidak diisi.
+
 Tarik image terbaru dan jalankan kontainer:
 ```bash
 docker compose pull

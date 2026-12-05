@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Pencil, Clock, BookOpen, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
+import { ArrowLeft, Pencil, Clock, BookOpen, ChevronLeft, ChevronRight, ListChecks, Printer } from "lucide-react";
 import { TopBar } from "@/components/nav/top-bar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -61,11 +61,18 @@ export function SummaryReaderView({
           </Link>
         }
         right={
-          <Link href={`/summary/${summary.id}/edit`}>
-            <Button variant="ghost" size="icon-sm" aria-label="Edit ringkasan">
-              <Pencil size={16} />
-            </Button>
-          </Link>
+          <div className="flex items-center gap-0.5">
+            <Link href={`/summary/${summary.id}/print`}>
+              <Button variant="ghost" size="icon-sm" aria-label="Cetak ringkasan">
+                <Printer size={16} />
+              </Button>
+            </Link>
+            <Link href={`/summary/${summary.id}/edit`}>
+              <Button variant="ghost" size="icon-sm" aria-label="Edit ringkasan">
+                <Pencil size={16} />
+              </Button>
+            </Link>
+          </div>
         }
       />
 

@@ -39,7 +39,7 @@ export function CodeBlock({ children, ...props }: React.ComponentPropsWithoutRef
         type="button"
         onClick={handleCopy}
         aria-label="Salin teks kode"
-        className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1 rounded-md bg-gray-800/90 hover:bg-gray-700 px-2 text-[10px] font-medium text-gray-300 transition-colors shadow-xs cursor-pointer select-none"
+        className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1 rounded-md bg-gray-800/90 hover:bg-gray-700 px-2 text-[10px] font-medium text-gray-300 transition-colors shadow-xs cursor-pointer select-none print:hidden"
       >
         {copied ? (
           <>

@@ -5,6 +5,10 @@ Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip
 ## [Unreleased]
 
 ### Ditambahkan
+- Halaman SKS (Sistem Kebut Semalam) per mata kuliah yang menggabungkan seluruh soal dan pembahasan dari semua set latihan, lengkap dengan penanda kunci jawaban.
+- Cetak ringkasan materi dalam tampilan bersih tanpa navigasi aplikasi, siap disimpan sebagai PDF.
+- Cetak latihan dengan tiga mode: soal saja, soal + kunci jawaban ringkas di halaman akhir, serta soal + pembahasan lengkap.
+- Tombol cetak pada halaman ringkasan, halaman latihan, dan halaman SKS.
 - Upload beberapa berkas sekaligus pada import ringkasan dan set latihan. Setiap berkas menjadi satu ringkasan atau satu set latihan, dengan judul per berkas yang dapat diubah sebelum diimpor.
 - Pratinjau per berkas pada import set latihan: jumlah soal valid, jumlah masalah format, dan peringatan untuk berkas tanpa soal valid.
 - Pengurutan ulang set latihan pada halaman mata kuliah, memakai tombol panah yang sama dengan pengurutan ringkasan. Urutan tersimpan di kolom `quizzes.position` dan dipakai di halaman mata kuliah, daftar latihan, serta profil.
