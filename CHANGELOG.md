@@ -2,7 +2,9 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-05
+
+SKS, cetak ringkasan dan latihan, serta import banyak berkas sekaligus.
 
 ### Ditambahkan
 - Halaman SKS (Sistem Kebut Semalam) per mata kuliah yang menggabungkan seluruh soal dan pembahasan dari semua set latihan, lengkap dengan penanda kunci jawaban.
