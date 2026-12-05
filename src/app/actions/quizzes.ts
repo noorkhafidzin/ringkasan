@@ -6,13 +6,23 @@ import { z } from "zod";
 import { db } from "@/db";
 import { quizzes, questions, attempts } from "@/db/schema";
 import { requireAuthForAction } from "@/lib/auth";
-import { eq, asc, inArray } from "drizzle-orm";
+import { eq, asc, desc, and, inArray } from "drizzle-orm";
 import { parseImport } from "@/lib/import-parser";
 import { calculateScore } from "@/lib/score";
 
 const QuizSchema = z.object({
   title: z.string().min(1).max(200),
 });
+
+async function nextQuizPosition(subjectId: string) {
+  const [last] = await db
+    .select({ position: quizzes.position })
+    .from(quizzes)
+    .where(eq(quizzes.subjectId, subjectId))
+    .orderBy(desc(quizzes.position))
+    .limit(1);
+  return (last?.position ?? -1) + 1;
+}
 
 export async function createQuiz(subjectId: string, formData: FormData) {
   await requireAuthForAction();
@@ -23,7 +33,7 @@ export async function createQuiz(subjectId: string, formData: FormData) {
 
   const [row] = await db
     .insert(quizzes)
-    .values({ subjectId, title: parsed.data.title })
+    .values({ subjectId, title: parsed.data.title, position: await nextQuizPosition(subjectId) })
     .returning({ id: quizzes.id });
 
   revalidatePath(`/s/${subjectId}`);
@@ -223,7 +233,7 @@ export async function createQuizWithImport(subjectId: string, formData: FormData
 
   const [quiz] = await db
     .insert(quizzes)
-    .values({ subjectId, title })
+    .values({ subjectId, title, position: await nextQuizPosition(subjectId) })
     .returning({ id: quizzes.id });
 
   for (let i = 0; i < result.valid.length; i++) {
@@ -240,6 +250,86 @@ export async function createQuizWithImport(subjectId: string, formData: FormData
 
   revalidatePath(`/s/${subjectId}`);
   redirect(`/quiz/${quiz!.id}`);
+}
+
+export interface QuizImportInput {
+  title: string;
+  raw: string;
+}
+
+export interface QuizImportFailure {
+  index: number;
+  title: string;
+  error: string;
+  errors?: Array<{ block: string; line: number; message: string }>;
+}
+
+export async function createQuizzesWithImport(
+  subjectId: string,
+  items: QuizImportInput[],
+) {
+  await requireAuthForAction();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return {
+      created: 0,
+      createdIndexes: [] as number[],
+      failed: [{ index: 0, title: "", error: "Tidak ada berkas yang dipilih." }] as QuizImportFailure[],
+    };
+  }
+
+  let nextPosition = await nextQuizPosition(subjectId);
+  const createdIndexes: number[] = [];
+  const failed: QuizImportFailure[] = [];
+
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    if (!item) continue;
+
+    const title = (String(item.title ?? "").trim() || "Latihan Baru").slice(0, 200);
+    const result = parseImport(String(item.raw ?? ""));
+
+    if (result.valid.length === 0) {
+      failed.push({
+        index,
+        title,
+        error: "Tidak ada soal valid yang ditemukan.",
+        errors: result.errors,
+      });
+      continue;
+    }
+
+    try {
+      const [quiz] = await db
+        .insert(quizzes)
+        .values({ subjectId, title, position: nextPosition++ })
+        .returning({ id: quizzes.id });
+
+      await db.insert(questions).values(
+        result.valid.map((q, questionIndex) => ({
+          quizId: quiz!.id,
+          position: questionIndex,
+          body: q.body,
+          options: q.options,
+          answerIndex: q.answerIndex,
+          explanation: q.explanation,
+        })),
+      );
+
+      createdIndexes.push(index);
+    } catch (error) {
+      console.error("Gagal mengimpor set latihan", error);
+      failed.push({ index, title, error: "Gagal menyimpan set latihan." });
+    }
+  }
+
+  if (createdIndexes.length > 0) {
+    revalidatePath(`/s/${subjectId}`);
+    revalidatePath("/quizzes");
+    revalidatePath("/profile");
+  }
+
+  return { created: createdIndexes.length, createdIndexes, failed };
 }
 
 export async function submitAttempt(quizId: string, formData: FormData) {
@@ -276,4 +366,22 @@ export async function submitAttempt(quizId: string, formData: FormData) {
 
   revalidatePath(`/quiz/${quizId}`);
   redirect(`/attempt/${row!.id}`);
+}
+
+export async function reorderQuizzes(subjectId: string, quizIds: string[]) {
+  await requireAuthForAction();
+
+  for (let i = 0; i < quizIds.length; i++) {
+    const id = quizIds[i];
+    if (!id) continue;
+    await db
+      .update(quizzes)
+      .set({ position: i })
+      .where(and(eq(quizzes.id, id), eq(quizzes.subjectId, subjectId)));
+  }
+
+  revalidatePath(`/s/${subjectId}`);
+  revalidatePath("/quizzes");
+  revalidatePath("/profile");
+  return { success: true };
 }

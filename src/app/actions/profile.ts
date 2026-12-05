@@ -174,7 +174,7 @@ export async function getQuizPerformanceAnalysis(): Promise<PerformanceAnalysis>
       })
       .from(quizzes)
       .leftJoin(subjects, eq(quizzes.subjectId, subjects.id))
-      .orderBy(asc(subjects.name), asc(quizzes.title)),
+      .orderBy(asc(subjects.name), asc(quizzes.position), asc(quizzes.createdAt)),
     db
       .select({
         id: questions.id,
@@ -235,8 +235,12 @@ export async function getQuizPerformanceAnalysis(): Promise<PerformanceAnalysis>
   const attemptedQuizzes = attemptedItems.length;
   const passedQuizzes = items.filter((item) => item.status === "passed").length;
 
+  // Only count sets that were actually attempted, so a subject with many
+  // untouched quizzes does not drag the pass rate down.
   const passRate =
-    totalQuizzes > 0 ? Math.round((passedQuizzes / totalQuizzes) * 100) : 0;
+    attemptedQuizzes > 0
+      ? Math.round((passedQuizzes / attemptedQuizzes) * 100)
+      : 0;
 
   const averageScore =
     attemptedQuizzes > 0

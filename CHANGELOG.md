@@ -2,6 +2,20 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [Unreleased]
+
+### Ditambahkan
+- Upload beberapa berkas sekaligus pada import ringkasan dan set latihan. Setiap berkas menjadi satu ringkasan atau satu set latihan, dengan judul per berkas yang dapat diubah sebelum diimpor.
+- Pratinjau per berkas pada import set latihan: jumlah soal valid, jumlah masalah format, dan peringatan untuk berkas tanpa soal valid.
+- Pengurutan ulang set latihan pada halaman mata kuliah, memakai tombol panah yang sama dengan pengurutan ringkasan. Urutan tersimpan di kolom `quizzes.position` dan dipakai di halaman mata kuliah, daftar latihan, serta profil.
+- Filter status pengerjaan pada riwayat set latihan di profil: semua, sudah dikerjakan, dan belum dikerjakan.
+- Tombol tampilkan semua dan ringkas daftar pada riwayat latihan profil agar halaman tidak memanjang saat set latihan banyak.
+
+### Diubah
+- Tingkat kelulusan profil dihitung dari set latihan yang sudah dikerjakan, bukan seluruh set. Label statistik kini menyebut jumlah set yang dikerjakan dan jumlah set yang belum dikerjakan.
+- Judul ringkasan dan set latihan yang panjang tanpa spasi (misalnya memakai garis bawah) dibuat membungkus maksimal dua baris agar tidak menembus kartu.
+- Tombol daftar isi mengambang tetap tampil di bawah 1280px dan rail daftar isi tetap dipakai mulai 1280px. Tombol daftar isi dan kembali ke atas kini punya cincin fokus keyboard.
+
 ## [0.2.0] - 2026-12-04
 
 Tampilan desktop, mode gelap, dan penyempurnaan alur baca serta pembahasan.

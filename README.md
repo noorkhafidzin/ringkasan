@@ -16,11 +16,14 @@ Dokumen perancangan: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
   - Editor Markdown dengan pratinjau langsung.
   - Dukungan penulisan rumus matematika dan kimia KaTeX (inline `$…$` dan block `$$…$$`) dari paket lokal.
   - Pilihan template materi: Ringkasan Bab, Cornell Notes, Istilah dan Definisi, serta Dokumen Kosong.
+  - Import beberapa berkas Markdown sekaligus; setiap berkas menjadi satu ringkasan dengan judul dari heading atau nama berkas.
   - Tampilan baca responsif dengan penanganan tabel dan rumus panjang yang dapat digeser horizontal pada layar kecil.
 - **Set Latihan dan Bank Soal:**
   - Tambah, edit, hapus, duplikat, dan atur posisi soal.
+  - Atur urutan set latihan dalam satu mata kuliah; urutan yang sama dipakai di daftar latihan dan profil.
   - Pilihan ganda fleksibel (2 sampai 5 opsi), kunci jawaban, dan pembahasan Markdown.
   - Import massal dari format teks `Q: ... A) ... B) ... * Pembahasan: ...` dengan deteksi kesalahan format sebelum disimpan.
+  - Import beberapa berkas soal sekaligus; setiap berkas menjadi satu set latihan dengan pratinjau jumlah soal dan masalah format per berkas.
 - **Mode Latihan Mobile-First:**
   - Format satu soal per layar dengan kartu jawaban berukuran sentuh nyaman (minimal 44px).
   - Urutan soal diacak secara default (*Fisher-Yates shuffle*) dengan opsi toggle jika ingin mengerjakan sesuai urutan asli.
@@ -36,7 +39,8 @@ Dokumen perancangan: `PRD Website Belajar (Ringkasan & Latihan Soal).md`.
   - Halaman profil pengguna (`/profile`) untuk mengubah nama tampilan, bio singkat, dan target belajar.
   - Fitur ganti password langsung dari antarmuka aplikasi.
   - Evaluasi kelulusan latihan dengan standar passing grade minimal 80% benar.
-  - Rekap statistik: tingkat kelulusan, jumlah set lulus, rata-rata skor terbaru, dan total percobaan.
+  - Rekap statistik: tingkat kelulusan dari set yang sudah dikerjakan, jumlah set lulus, rata-rata skor terbaru, dan total percobaan.
+  - Riwayat set latihan dengan filter sudah atau belum dikerjakan serta tombol tampilkan semua agar daftar tetap ringkas.
   - Tombol reset hasil latihan per materi atau reset seluruh riwayat latihan.
 - **Navigasi Utama:**
   - Bilah navigasi bawah 4 menu: Ringkasan, Latihan, Profile, dan Keluar.

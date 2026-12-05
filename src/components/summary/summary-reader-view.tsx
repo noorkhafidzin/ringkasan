@@ -117,7 +117,7 @@ export function SummaryReaderView({
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                         <ChevronLeft size={13} /> Sebelumnya
                       </span>
-                      <p className="truncate text-xs font-semibold text-gray-900 mt-0.5 dark:text-gray-100">
+                      <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-xs font-semibold text-gray-900 mt-0.5 dark:text-gray-100">
                         {prevSummary.title}
                       </p>
                     </Card>
@@ -132,7 +132,7 @@ export function SummaryReaderView({
                       <span className="inline-flex items-center justify-end gap-1 text-[11px] font-semibold text-primary-700 dark:text-primary-300">
                         Berikutnya <ChevronRight size={13} />
                       </span>
-                      <p className="truncate text-xs font-semibold text-gray-900 mt-0.5 dark:text-gray-100">
+                      <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-xs font-semibold text-gray-900 mt-0.5 dark:text-gray-100">
                         {nextSummary.title}
                       </p>
                     </Card>

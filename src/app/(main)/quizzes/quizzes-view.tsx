@@ -89,7 +89,7 @@ export function QuizzesView({ data }: QuizzesViewProps) {
                     <span className="text-[11px] font-semibold text-primary-600 uppercase tracking-wide dark:text-primary-400">
                       {quiz.subjectName}
                     </span>
-                    <h3 className="font-semibold text-gray-900 text-base leading-snug mt-0.5 dark:text-gray-100">
+                    <h3 className="line-clamp-2 break-words [overflow-wrap:anywhere] font-semibold text-gray-900 text-base leading-snug mt-0.5 dark:text-gray-100">
                       {quiz.title}
                     </h3>
                     <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">

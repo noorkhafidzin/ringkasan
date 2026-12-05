@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/nav/top-bar";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -24,6 +24,8 @@ import {
   Lock,
   Target,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import {
   updateProfile,
@@ -66,8 +68,12 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
   const [quizToReset, setQuizToReset] = useState<{ id: string; title: string } | null>(null);
   const [showResetAllModal, setShowResetAllModal] = useState(false);
 
-  // Subject Filter State for Set Latihan
+  // Filter State for Set Latihan
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "attempted" | "unattempted">("all");
+  const [visibleCount, setVisibleCount] = useState(6);
+
+  const unattemptedCount = analysis.totalQuizzes - analysis.attemptedQuizzes;
 
   const subjects = useMemo(() => {
     const map = new Map<string, { id: string; name: string; count: number }>();
@@ -87,9 +93,20 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
   }, [analysis.items]);
 
   const filteredAnalysisItems = useMemo(() => {
-    if (selectedSubject === "all") return analysis.items;
-    return analysis.items.filter((item) => item.subjectId === selectedSubject);
-  }, [analysis.items, selectedSubject]);
+    return analysis.items.filter((item) => {
+      if (selectedSubject !== "all" && item.subjectId !== selectedSubject) return false;
+      if (statusFilter === "attempted" && item.totalAttempts === 0) return false;
+      if (statusFilter === "unattempted" && item.totalAttempts > 0) return false;
+      return true;
+    });
+  }, [analysis.items, selectedSubject, statusFilter]);
+
+  useEffect(() => {
+    setVisibleCount(6);
+  }, [selectedSubject, statusFilter]);
+
+  const visibleItems = filteredAnalysisItems.slice(0, visibleCount);
+  const hasMoreItems = filteredAnalysisItems.length > visibleCount;
 
   function handleProfileSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -218,6 +235,11 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                     style={{ width: `${analysis.passRate}%` }}
                   />
                 </div>
+                <p className="mt-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+                  {analysis.attemptedQuizzes > 0
+                    ? `Dari ${analysis.attemptedQuizzes} set yang dikerjakan`
+                    : "Belum ada latihan dikerjakan"}
+                </p>
               </Card>
 
               <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
@@ -226,10 +248,14 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                   <span className="text-2xl font-bold text-green-700 dark:text-green-400">
                     {analysis.passedQuizzes}
                   </span>
-                  <span className="text-xs text-gray-400 dark:text-gray-500">/ {analysis.totalQuizzes} set</span>
+                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                    / {analysis.attemptedQuizzes} dikerjakan
+                  </span>
                 </div>
                 <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
-                  Passing grade: 80% benar
+                  {unattemptedCount > 0
+                    ? `${unattemptedCount} set belum dikerjakan`
+                    : "Semua set sudah dikerjakan"}
                 </p>
               </Card>
 
@@ -239,7 +265,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                   {analysis.averageScore}
                 </p>
                 <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-                  Dari hasil tes terbaru
+                  Dari {analysis.attemptedQuizzes} set yang dikerjakan
                 </p>
               </Card>
 
@@ -249,7 +275,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                   {analysis.totalAttempts}
                 </p>
                 <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
-                  Latihan telah dikerjakan
+                  Dari {analysis.attemptedQuizzes} set yang dikerjakan
                 </p>
               </Card>
             </div>
@@ -257,7 +283,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
             {/* Banner Kriteria Lolos */}
             <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-800/50 p-3.5 text-xs text-gray-600 dark:text-gray-400">
               <span className="font-semibold text-gray-900 dark:text-gray-100">Kriteria Evaluasi: </span>
-              Latihan dinyatakan <span className="font-semibold text-green-700 dark:text-green-400">Lolos</span> apabila nilai hasil latihan terbaru mencapai minimal <span className="font-semibold text-gray-900 dark:text-gray-100">80% benar</span>. Kamu dapat menjalankan latihan lagi kapan saja untuk memperbarui nilai, atau mereset hasil menggunakan tombol di bawah.
+              Latihan dinyatakan <span className="font-semibold text-green-700 dark:text-green-400">Lolos</span> apabila nilai hasil latihan terbaru mencapai minimal <span className="font-semibold text-gray-900 dark:text-gray-100">80% benar</span>. Persentase kelulusan dihitung dari set latihan yang sudah dikerjakan, bukan seluruh set. Kamu dapat menjalankan latihan lagi kapan saja untuk memperbarui nilai, atau mereset hasil menggunakan tombol di bawah.
             </div>
 
             {/* Daftar Set Latihan & Status Kelulusan */}
@@ -309,24 +335,50 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                 </div>
               )}
 
+              {/* Filter status pengerjaan */}
+              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                {([
+                  { key: "all", label: `Semua (${analysis.totalQuizzes})` },
+                  { key: "attempted", label: `Sudah dikerjakan (${analysis.attemptedQuizzes})` },
+                  { key: "unattempted", label: `Belum dikerjakan (${unattemptedCount})` },
+                ] as const).map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setStatusFilter(option.key)}
+                    className={`min-h-[44px] rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer ${
+                      statusFilter === option.key
+                        ? "bg-primary-600 text-white"
+                        : "bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
               {analysis.items.length === 0 ? (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-8 text-center text-sm text-gray-400 dark:text-gray-500">
                   Belum ada set latihan soal yang dibuat.
                 </div>
               ) : filteredAnalysisItems.length === 0 ? (
                 <div className="rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-8 text-center text-sm text-gray-400 dark:text-gray-500">
-                  Tidak ada set latihan pada mata kuliah ini.
+                  {statusFilter === "attempted"
+                    ? "Belum ada set latihan yang dikerjakan pada filter ini."
+                    : statusFilter === "unattempted"
+                      ? "Semua set latihan pada filter ini sudah dikerjakan."
+                      : "Tidak ada set latihan pada mata kuliah ini."}
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  {filteredAnalysisItems.map((quiz) => (
+                  {visibleItems.map((quiz) => (
                     <Card key={quiz.id} className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 uppercase tracking-wide">
                             {quiz.subjectName}
                           </span>
-                          <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mt-0.5 truncate">
+                          <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mt-0.5 line-clamp-2 break-words [overflow-wrap:anywhere]">
                             {quiz.title}
                           </h4>
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -391,6 +443,29 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
                       </div>
                     </Card>
                   ))}
+
+                  {hasMoreItems && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setVisibleCount(filteredAnalysisItems.length)}
+                      className="w-full min-h-[44px] text-xs gap-1.5"
+                    >
+                      <ChevronDown size={15} />
+                      Tampilkan semua ({filteredAnalysisItems.length} set)
+                    </Button>
+                  )}
+                  {!hasMoreItems && filteredAnalysisItems.length > 6 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setVisibleCount(6)}
+                      className="w-full min-h-[44px] text-xs gap-1.5 text-gray-500 dark:text-gray-400"
+                    >
+                      <ChevronUp size={15} />
+                      Ringkas daftar
+                    </Button>
+                  )}
                 </div>
               )}
             </div>

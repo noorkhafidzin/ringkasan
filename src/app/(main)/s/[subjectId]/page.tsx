@@ -38,7 +38,11 @@ export default async function SubjectPage({ params }: Props) {
       .from(summaries)
       .where(eq(summaries.subjectId, subjectId))
       .orderBy(asc(summaries.position), asc(summaries.createdAt)),
-    db.select().from(quizzes).where(eq(quizzes.subjectId, subjectId)).orderBy(asc(quizzes.createdAt)),
+    db
+      .select()
+      .from(quizzes)
+      .where(eq(quizzes.subjectId, subjectId))
+      .orderBy(asc(quizzes.position), asc(quizzes.createdAt)),
   ]);
 
   return (

@@ -178,6 +178,91 @@ export async function createSummaryFromImport(subjectId: string, formData: FormD
   redirect(`/summary/${row!.id}`);
 }
 
+export interface SummaryImportInput {
+  title: string;
+  content: string;
+}
+
+export interface SummaryImportFailure {
+  index: number;
+  title: string;
+  error: string;
+}
+
+export async function createSummariesFromImport(
+  subjectId: string,
+  items: SummaryImportInput[],
+) {
+  await requireAuthForAction();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return {
+      created: 0,
+      createdIndexes: [] as number[],
+      failed: [{ index: 0, title: "", error: "Tidak ada berkas yang dipilih." }] as SummaryImportFailure[],
+    };
+  }
+
+  const lastSummary = await db
+    .select({ position: summaries.position })
+    .from(summaries)
+    .where(eq(summaries.subjectId, subjectId))
+    .orderBy(desc(summaries.position))
+    .limit(1);
+  let nextPosition = (lastSummary[0]?.position ?? -1) + 1;
+
+  const createdIndexes: number[] = [];
+  const failed: SummaryImportFailure[] = [];
+
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    if (!item) continue;
+
+    const content = String(item.content ?? "");
+    let title = String(item.title ?? "").trim();
+
+    if (!title) {
+      const headingMatch = content.match(/^#\s+(.+)$/m);
+      title = headingMatch ? headingMatch[1].trim() : "Ringkasan Baru";
+    }
+    title = title.slice(0, 200);
+
+    if (!content.trim()) {
+      failed.push({ index, title, error: "Isi ringkasan kosong." });
+      continue;
+    }
+
+    const parsed = SummarySchema.safeParse({ title, content });
+    if (!parsed.success) {
+      failed.push({
+        index,
+        title,
+        error: parsed.error.issues[0]?.message ?? "Input tidak valid",
+      });
+      continue;
+    }
+
+    try {
+      await db.insert(summaries).values({
+        subjectId,
+        title: parsed.data.title,
+        content: parsed.data.content,
+        position: nextPosition++,
+      });
+      createdIndexes.push(index);
+    } catch (error) {
+      console.error("Gagal mengimpor ringkasan", error);
+      failed.push({ index, title, error: "Gagal menyimpan ringkasan." });
+    }
+  }
+
+  if (createdIndexes.length > 0) {
+    revalidatePath(`/s/${subjectId}`);
+  }
+
+  return { created: createdIndexes.length, createdIndexes, failed };
+}
+
 export async function updateSummary(id: string, subjectId: string, formData: FormData) {
   await requireAuthForAction();
 
