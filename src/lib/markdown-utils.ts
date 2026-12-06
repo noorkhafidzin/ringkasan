@@ -35,7 +35,10 @@ export function slugifyHeading(text: string): string {
 
 export function parseHeadings(content: string): TocHeading[] {
   const headings: TocHeading[] = [];
-  const lines = content.split("\n");
+  // Content can arrive with Windows (CRLF) or old-Mac (CR) endings when
+  // pasted/imported. Normalise first: `$` does not match before a trailing
+  // `\r`, so CRLF would otherwise hide every heading from the table of contents.
+  const lines = content.replace(/\r\n?/g, "\n").split("\n");
   const seen = new Map<string, number>();
 
   let inCodeBlock = false;

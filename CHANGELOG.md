@@ -2,6 +2,14 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [0.2.2] - 2026-12-06
+
+Perbaikan gambar ringkasan yang tidak muncul dan daftar isi yang kosong di produksi.
+
+### Diperbaiki
+- Route `GET /api/uploads/[file]` tidak pernah ikut terkirim ke image Docker karena pola `uploads/` pada `.gitignore` juga mengabaikan folder sumber `src/app/api/uploads/`. Semua gambar ringkasan yang diunggah kini tampil kembali. Pola ignore diubah menjadi `/uploads/` dan `/data/` agar hanya folder runtime di akar proyek yang diabaikan.
+- Daftar isi kosong untuk ringkasan yang isinya memakai line ending CRLF. `parseHeadings` kini menormalkan `\r\n` dan `\r` menjadi `\n` sebelum membaca heading, sehingga tombol daftar isi dan rail desktop muncul lagi.
+
 ## [0.2.1] - 2026-12-05
 
 SKS, cetak ringkasan dan latihan, serta import banyak berkas sekaligus.

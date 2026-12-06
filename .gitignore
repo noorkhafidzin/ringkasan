@@ -11,9 +11,9 @@ next-env.d.ts
 # production
 build/
 
-# data & uploads
-data/
-uploads/
+# data & uploads (root runtime dirs only, not source folders)
+/data/
+/uploads/
 
 # env
 .env
