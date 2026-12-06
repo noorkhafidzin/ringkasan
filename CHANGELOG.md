@@ -2,6 +2,26 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [0.3.0] - 2026-12-06
+
+Simulasi ujian gabungan dengan waktu terbatas, penilaian, dan riwayat.
+
+### Ditambahkan
+- Halaman **Simulasi Ujian** (`/exam`) untuk menyusun ujian dari beberapa set latihan sekaligus.
+- Pilihan jumlah soal 30, 35, 45, atau 50, serta durasi 60, 90, atau 120 menit.
+- Pemilihan latihan sumber per mata kuliah, dengan pratinjau jumlah soal tersedia dan perkiraan pembagian soal tiap latihan.
+- Pemilihan soal acak yang dibagi sedapat mungkin merata antar latihan terpilih; latihan yang soalnya lebih sedikit tetap menyumbang seluruh soalnya, lalu kekurangannya diisi dari latihan lain.
+- Timer ujian yang berjalan sejak ujian dimulai, berubah merah pada 5 menit terakhir, dan mengumpulkan jawaban otomatis saat waktu habis.
+- Halaman hasil dengan nilai, status lulus, jumlah benar/salah/kosong, daftar latihan yang diujikan, dan daftar soal.
+- Pembahasan lengkap simulasi ujian dengan kunci jawaban, jawaban terpilih, dan uraian penjelasan.
+- Tab **Ujian** di profil berisi total ujian, rata-rata nilai, nilai terbaik, dan riwayat setiap simulasi ujian.
+- Menu **Ujian** pada sidebar desktop dan navigasi bawah mobile.
+
+### Diubah
+- Navigasi utama kini memuat Ringkasan, Latihan, Ujian, Profile, dan Keluar.
+- Halaman pengerjaan ujian dan pembahasan ujian memakai mode layar penuh seperti latihan, tanpa sidebar dan navigasi bawah.
+- Schema database bertambah tabel `exam_attempts` untuk menyimpan latihan terpilih, urutan soal, jawaban, nilai, dan waktu ujian.
+
 ## [0.2.2] - 2026-12-06
 
 Perbaikan gambar ringkasan yang tidak muncul dan daftar isi yang kosong di produksi.

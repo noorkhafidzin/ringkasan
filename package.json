@@ -1,13 +1,13 @@
 {
   "name": "ringkasan",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "description": "Website belajar mobile-first: ringkasan materi dan latihan soal, self-hosted.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/image-tokens.test.mts tests/markdown-utils.test.mts",
+    "test": "node --test tests/image-tokens.test.mts tests/markdown-utils.test.mts tests/exam.test.mts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node scripts/seed.mjs",

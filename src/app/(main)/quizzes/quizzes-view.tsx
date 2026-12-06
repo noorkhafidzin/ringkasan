@@ -6,7 +6,7 @@ import { TopBar } from "@/components/nav/top-bar";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Play, RotateCcw, CheckCircle2, AlertCircle, HelpCircle } from "lucide-react";
+import { Play, RotateCcw, CheckCircle2, AlertCircle, HelpCircle, ArrowRight, GraduationCap } from "lucide-react";
 import type { PerformanceAnalysis } from "@/app/actions/profile";
 import { formatDate } from "@/lib/utils";
 
@@ -74,6 +74,27 @@ export function QuizzesView({ data }: QuizzesViewProps) {
             ))}
           </div>
         )}
+
+        {/* Pintu masuk simulasi ujian */}
+        <Link href="/exam" className="group">
+          <Card className="flex items-center gap-3 border-primary-200 bg-primary-50/70 p-4 transition-colors hover:border-primary-300 hover:bg-primary-50 dark:border-primary-800 dark:bg-primary-950/30 dark:hover:border-primary-700 dark:hover:bg-primary-950/50">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white">
+              <GraduationCap size={20} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                Simulasi Ujian
+              </p>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                Gabungkan beberapa latihan, kerjakan dengan waktu terbatas, lalu lihat nilainya.
+              </p>
+            </div>
+            <ArrowRight
+              size={18}
+              className="shrink-0 text-primary-600 transition-transform group-hover:translate-x-0.5 dark:text-primary-400"
+            />
+          </Card>
+        </Link>
 
         {/* Daftar Quiz */}
         {filteredItems.length === 0 ? (

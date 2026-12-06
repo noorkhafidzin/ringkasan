@@ -24,11 +24,18 @@ interface ReviewAllViewProps {
   quizTitle: string;
   score: number;
   items: ReviewQuestionItem[];
+  backHref?: string;
 }
 
 const LETTERS = ["A", "B", "C", "D", "E"];
 
-export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllViewProps) {
+export function ReviewAllView({
+  attemptId,
+  quizTitle,
+  score,
+  items,
+  backHref,
+}: ReviewAllViewProps) {
   const [activeNo, setActiveNo] = useState(1);
   const [showDrawer, setShowDrawer] = useState(false);
   const total = items.length;
@@ -129,7 +136,7 @@ export function ReviewAllView({ attemptId, quizTitle, score, items }: ReviewAllV
         title={quizTitle}
         contentClassName="max-w-lg lg:max-w-5xl"
         left={
-          <Link href={`/attempt/${attemptId}`}>
+          <Link href={backHref ?? `/attempt/${attemptId}`}>
             <Button variant="ghost" size="icon-sm" aria-label="Kembali ke ringkasan hasil">
               <ArrowLeft size={18} />
             </Button>
