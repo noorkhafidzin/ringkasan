@@ -40,11 +40,14 @@ const DURATIONS = [
 export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
   const [questionCount, setQuestionCount] = useState<number>(30);
   const [durationMinutes, setDurationMinutes] = useState<number>(60);
+  const [selectedSubjectId, setSelectedSubjectId] = useState<string>(
+    () => quizzes[0]?.subjectId ?? "",
+  );
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const groups = useMemo(() => {
+  const subjectGroups = useMemo(() => {
     const map = new Map<string, { id: string; name: string; items: ExamQuizOption[] }>();
     for (const quiz of quizzes) {
       const existing = map.get(quiz.subjectId);
@@ -61,9 +64,14 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
     return Array.from(map.values());
   }, [quizzes]);
 
+  const activeSubject =
+    subjectGroups.find((subject) => subject.id === selectedSubjectId) ?? subjectGroups[0] ?? null;
+  const activeSubjectId = activeSubject?.id ?? "";
+  const subjectQuizzes = activeSubject?.items ?? [];
+
   const selectedQuizzes = useMemo(
-    () => quizzes.filter((quiz) => selectedIds.has(quiz.id)),
-    [quizzes, selectedIds],
+    () => subjectQuizzes.filter((quiz) => selectedIds.has(quiz.id)),
+    [subjectQuizzes, selectedIds],
   );
 
   const availableCount = selectedQuizzes.reduce((sum, quiz) => sum + quiz.questionCount, 0);
@@ -84,9 +92,17 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
       .filter((quiz) => quiz.take > 0);
   }, [selectedQuizzes, distribution]);
 
-  const allSelected = quizzes.length > 0 && selectedIds.size === quizzes.length;
+  const allSelected =
+    subjectQuizzes.length > 0 && subjectQuizzes.every((quiz) => selectedIds.has(quiz.id));
   const enoughQuestions = availableCount >= questionCount;
   const canStart = selectedIds.size > 0 && enoughQuestions && !isPending;
+
+  function selectSubject(id: string) {
+    if (id === activeSubjectId) return;
+    setSelectedSubjectId(id);
+    setSelectedIds(new Set());
+    setError(null);
+  }
 
   function toggleQuiz(id: string) {
     setError(null);
@@ -103,12 +119,20 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
 
   function selectAll() {
     setError(null);
-    setSelectedIds(new Set(quizzes.map((quiz) => quiz.id)));
+    setSelectedIds((previous) => {
+      const next = new Set(previous);
+      for (const quiz of subjectQuizzes) next.add(quiz.id);
+      return next;
+    });
   }
 
   function clearSelection() {
     setError(null);
-    setSelectedIds(new Set());
+    setSelectedIds((previous) => {
+      const next = new Set(previous);
+      for (const quiz of subjectQuizzes) next.delete(quiz.id);
+      return next;
+    });
   }
 
   function handleStart() {
@@ -146,6 +170,7 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
             Cara kerja simulasi
           </h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-primary-800/90 dark:text-primary-200/90">
+            <li>Ujian disusun dari latihan pada satu mata kuliah.</li>
             <li>Soal diambil acak dari setiap latihan yang kamu pilih.</li>
             <li>Jumlah soal dibagi sedapat mungkin rata antar latihan terpilih.</li>
             <li>Waktu berjalan sejak ujian dimulai dan jawaban dikumpulkan otomatis saat waktu habis.</li>
@@ -232,75 +257,110 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
             </Card>
 
             <Card className="border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gray-100 text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200">
                     3
                   </span>
-                  <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    Pilih Latihan
-                  </h2>
+                  <div>
+                    <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      Pilih Latihan
+                    </h2>
+                    <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                      Pilih satu mata kuliah, lalu tentukan latihan yang diujikan.
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={allSelected ? clearSelection : selectAll}
-                  className="min-h-[36px] rounded-lg px-2.5 text-xs font-semibold text-primary-700 hover:bg-primary-50 cursor-pointer dark:text-primary-300 dark:hover:bg-primary-950/40"
+                  className="min-h-[44px] shrink-0 rounded-lg px-2.5 text-xs font-semibold text-primary-700 hover:bg-primary-50 cursor-pointer dark:text-primary-300 dark:hover:bg-primary-950/40"
                 >
                   {allSelected ? "Kosongkan" : "Pilih semua"}
                 </button>
               </div>
 
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                {selectedIds.size} dari {quizzes.length} latihan dipilih · {availableCount} soal tersedia
+              <div
+                role="tablist"
+                aria-label="Pilih mata kuliah"
+                className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none"
+              >
+                {subjectGroups.map((subject) => {
+                  const isActive = subject.id === activeSubjectId;
+                  return (
+                    <button
+                      key={subject.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => selectSubject(subject.id)}
+                      className={cn(
+                        "min-h-[44px] shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer",
+                        isActive
+                          ? "bg-primary-600 text-white"
+                          : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800",
+                      )}
+                    >
+                      {subject.name} ({subject.items.length})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                {activeSubject ? (
+                  <>
+                    {selectedQuizzes.length} dari {subjectQuizzes.length} latihan dipilih di{" "}
+                    <span className="font-medium text-gray-700 dark:text-gray-300">
+                      {activeSubject.name}
+                    </span>{" "}
+                    · {availableCount} soal tersedia
+                  </>
+                ) : (
+                  "Belum ada mata kuliah dengan latihan yang memiliki soal."
+                )}
               </p>
 
-              <div className="mt-3 flex flex-col gap-4">
-                {groups.map((group) => (
-                  <div key={group.id} className="flex flex-col gap-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
-                      {group.name}
-                    </p>
-                    {group.items.map((quiz) => {
-                      const selected = selectedIds.has(quiz.id);
-                      return (
-                        <label
-                          key={quiz.id}
-                          className={cn(
-                            "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors",
-                            selected
-                              ? "border-primary-400 bg-primary-50/60 dark:border-primary-700 dark:bg-primary-950/30"
-                              : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/40 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/20",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2",
-                              selected
-                                ? "border-primary-600 bg-primary-600 text-white"
-                                : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-900",
-                            )}
-                          >
-                            <Check size={13} strokeWidth={3} />
-                          </span>
-                          <input
-                            type="checkbox"
-                            checked={selected}
-                            onChange={() => toggleQuiz(quiz.id)}
-                            className="sr-only"
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-medium leading-snug text-gray-900 line-clamp-2 break-words [overflow-wrap:anywhere] dark:text-gray-100">
-                              {quiz.title}
-                            </span>
-                            <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
-                              {quiz.questionCount} soal
-                            </span>
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ))}
+              <div className="mt-3 flex flex-col gap-2">
+                {subjectQuizzes.map((quiz) => {
+                  const selected = selectedIds.has(quiz.id);
+                  return (
+                    <label
+                      key={quiz.id}
+                      className={cn(
+                        "flex min-h-[56px] cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors",
+                        selected
+                          ? "border-primary-400 bg-primary-50/60 dark:border-primary-700 dark:bg-primary-950/30"
+                          : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/40 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/20",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2",
+                          selected
+                            ? "border-primary-600 bg-primary-600 text-white"
+                            : "border-gray-300 bg-white text-transparent dark:border-gray-600 dark:bg-gray-900",
+                        )}
+                      >
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleQuiz(quiz.id)}
+                        className="sr-only"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium leading-snug text-gray-900 line-clamp-2 break-words [overflow-wrap:anywhere] dark:text-gray-100">
+                          {quiz.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
+                          {quiz.questionCount} soal
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
             </Card>
 
@@ -309,6 +369,7 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
                 <div>
                   <p className="text-xs text-gray-500 dark:text-gray-400">Ringkasan ujian</p>
                   <p className="mt-0.5 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    {activeSubject ? `${activeSubject.name} · ` : ""}
                     {questionCount} soal · {durationMinutes} menit
                   </p>
                 </div>
@@ -320,14 +381,15 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
 
               {selectedIds.size === 0 ? (
                 <p className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-                  Pilih minimal satu latihan untuk menyusun soal ujian.
+                  Pilih minimal satu latihan pada mata kuliah ini untuk menyusun soal ujian.
                 </p>
               ) : !enoughQuestions ? (
                 <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
                   <AlertCircle size={15} className="mt-0.5 shrink-0" />
                   <span>
                     Latihan terpilih hanya menyediakan {availableCount} soal, sedangkan ujian membutuhkan{" "}
-                    {questionCount} soal. Pilih lebih banyak latihan.
+                    {questionCount} soal. Pilih lebih banyak latihan pada mata kuliah ini atau
+                    kurangi jumlah soal.
                   </span>
                 </div>
               ) : (

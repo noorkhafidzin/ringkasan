@@ -6,7 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { examAttempts, questions, quizzes } from "@/db/schema";
 import { requireAuthForAction } from "@/lib/auth";
-import { desc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { selectExamQuestions } from "@/lib/exam";
 
 const ExamConfigSchema = z.object({
@@ -31,12 +31,17 @@ export async function startExam(formData: FormData) {
   const quizIds = Array.from(new Set(parsed.data.quizIds));
 
   const existingQuizzes = await db
-    .select({ id: quizzes.id })
+    .select({ id: quizzes.id, subjectId: quizzes.subjectId })
     .from(quizzes)
     .where(inArray(quizzes.id, quizIds));
 
   if (existingQuizzes.length !== quizIds.length) {
     return { error: "Sebagian latihan yang dipilih tidak ditemukan." };
+  }
+
+  const subjectIds = new Set(existingQuizzes.map((quiz) => quiz.subjectId));
+  if (subjectIds.size !== 1) {
+    return { error: "Satu simulasi ujian hanya boleh memakai latihan dari satu mata kuliah." };
   }
 
   const candidates = await db
@@ -191,4 +196,26 @@ export async function getExamPerformance(): Promise<ExamPerformance> {
     bestScore,
     items,
   };
+}
+
+export async function deleteExamAttempt(examId: string) {
+  await requireAuthForAction();
+
+  await db
+    .delete(examAttempts)
+    .where(and(eq(examAttempts.id, examId), isNotNull(examAttempts.completedAt)));
+
+  revalidatePath("/profile");
+  revalidatePath("/exam");
+  return { success: true };
+}
+
+export async function deleteAllExamAttempts() {
+  await requireAuthForAction();
+
+  await db.delete(examAttempts).where(isNotNull(examAttempts.completedAt));
+
+  revalidatePath("/profile");
+  revalidatePath("/exam");
+  return { success: true };
 }

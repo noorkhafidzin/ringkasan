@@ -36,7 +36,11 @@ import {
   resetAllQuizAttempts,
   type PerformanceAnalysis,
 } from "@/app/actions/profile";
-import type { ExamPerformance } from "@/app/actions/exam";
+import {
+  deleteExamAttempt,
+  deleteAllExamAttempts,
+  type ExamPerformance,
+} from "@/app/actions/exam";
 import { formatDate } from "@/lib/utils";
 
 interface UserProfileData {
@@ -71,6 +75,10 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
   // Reset Modal State
   const [quizToReset, setQuizToReset] = useState<{ id: string; title: string } | null>(null);
   const [showResetAllModal, setShowResetAllModal] = useState(false);
+
+  // Exam History Delete State
+  const [examToDelete, setExamToDelete] = useState<{ id: string; label: string } | null>(null);
+  const [showDeleteAllExamsModal, setShowDeleteAllExamsModal] = useState(false);
 
   // Filter State for Set Latihan
   const [selectedSubject, setSelectedSubject] = useState<string>("all");
@@ -163,6 +171,21 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
     startTransition(async () => {
       await resetAllQuizAttempts();
       setShowResetAllModal(false);
+    });
+  }
+
+  function handleConfirmDeleteExam() {
+    if (!examToDelete) return;
+    startTransition(async () => {
+      await deleteExamAttempt(examToDelete.id);
+      setExamToDelete(null);
+    });
+  }
+
+  function handleConfirmDeleteAllExams() {
+    startTransition(async () => {
+      await deleteAllExamAttempts();
+      setShowDeleteAllExamsModal(false);
     });
   }
 
@@ -533,16 +556,28 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
             </div>
 
             <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
                   Riwayat Simulasi Ujian
                 </h3>
-                <Link href="/exam">
-                  <Button size="sm" variant="outline" className="min-h-[36px] text-xs gap-1.5">
-                    <GraduationCap size={14} />
-                    Ujian Baru
-                  </Button>
-                </Link>
+                <div className="flex items-center gap-1.5">
+                  {examAnalysis.items.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowDeleteAllExamsModal(true)}
+                      className="flex min-h-[44px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer dark:text-red-400 dark:hover:bg-red-950/40"
+                    >
+                      <Trash2 size={13} />
+                      Hapus semua
+                    </button>
+                  )}
+                  <Link href="/exam">
+                    <Button size="sm" variant="outline" className="min-h-[36px] text-xs gap-1.5">
+                      <GraduationCap size={14} />
+                      Ujian Baru
+                    </Button>
+                  </Link>
+                </div>
               </div>
 
               {examAnalysis.items.length === 0 ? (
@@ -560,18 +595,23 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
                 </div>
               ) : (
                 <div className="flex flex-col gap-2.5">
-                  {examAnalysis.items.map((exam) => (
-                    <Link key={exam.id} href={`/exam/${exam.id}`}>
-                      <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-primary-200 transition-colors dark:hover:border-primary-700">
+                  {examAnalysis.items.map((exam) => {
+                    const examLabel =
+                      exam.quizTitles.length > 0
+                        ? exam.quizTitles.join(" · ")
+                        : `${exam.quizCount} latihan`;
+                    return (
+                      <Card
+                        key={exam.id}
+                        className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
+                      >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 uppercase tracking-wide">
                               Simulasi Ujian
                             </span>
                             <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mt-0.5 line-clamp-2 break-words [overflow-wrap:anywhere]">
-                              {exam.quizTitles.length > 0
-                                ? exam.quizTitles.join(" · ")
-                                : `${exam.quizCount} latihan`}
+                              {examLabel}
                             </h4>
                             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                               {exam.totalQuestions} soal · {exam.durationMinutes} menit · Benar{" "}
@@ -594,19 +634,37 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
                           </Badge>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5">
+                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 dark:border-gray-800 pt-2.5">
                           <span className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
                             <Clock size={12} />
                             {formatDate(exam.completedAt)}
                           </span>
-                          <span className="flex items-center gap-1 text-xs font-medium text-primary-700 dark:text-primary-300">
-                            Lihat Hasil
-                            <ArrowRight size={13} />
-                          </span>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setExamToDelete({ id: exam.id, label: examLabel })}
+                              disabled={isPending}
+                              className="text-red-500 dark:text-red-400 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs px-2 min-h-[44px]"
+                            >
+                              <Trash2 size={13} className="mr-1" />
+                              Hapus
+                            </Button>
+                            <Link href={`/exam/${exam.id}`}>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="min-h-[44px] text-xs gap-1 px-2 font-medium text-primary-700 dark:text-primary-300"
+                              >
+                                Lihat Hasil
+                                <ArrowRight size={13} />
+                              </Button>
+                            </Link>
+                          </div>
                         </div>
                       </Card>
-                    </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -814,6 +872,62 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
               </Button>
               <Button variant="danger" onClick={handleConfirmResetAll} disabled={isPending}>
                 Ya, Reset Semua
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+      {/* Modal Konfirmasi Hapus Satu Riwayat Ujian */}
+      {examToDelete && (
+        <Dialog open onClose={() => setExamToDelete(null)} title="Hapus Riwayat Ujian">
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Apakah kamu ingin menghapus riwayat simulasi ujian{" "}
+              <span className="font-semibold text-gray-900 dark:text-gray-100">
+                {examToDelete.label}
+              </span>
+              ?
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Nilai, jawaban, dan pembahasan ujian ini akan dihapus dari profil. Tindakan ini tidak
+              dapat dibatalkan.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setExamToDelete(null)} disabled={isPending}>
+                Batal
+              </Button>
+              <Button variant="danger" onClick={handleConfirmDeleteExam} disabled={isPending}>
+                Hapus Ujian
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+
+      {/* Modal Konfirmasi Hapus Semua Riwayat Ujian */}
+      {showDeleteAllExamsModal && (
+        <Dialog
+          open
+          onClose={() => setShowDeleteAllExamsModal(false)}
+          title="Hapus Semua Riwayat Ujian"
+        >
+          <div className="flex flex-col gap-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Apakah kamu yakin ingin menghapus seluruh riwayat simulasi ujian?
+            </p>
+            <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+              Semua nilai, jawaban, dan pembahasan ujian yang tersimpan akan dihapus permanen.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteAllExamsModal(false)}
+                disabled={isPending}
+              >
+                Batal
+              </Button>
+              <Button variant="danger" onClick={handleConfirmDeleteAllExams} disabled={isPending}>
+                Ya, Hapus Semua
               </Button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 # Website Belajar (Ringkasan dan Latihan Soal)
 
-Versi: 0.3.0
+Versi: 0.2.2
 
 Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) serta mengerjakan latihan soal pilihan ganda dengan pembahasan per butir. Seluruh data tersimpan secara mandiri (self-hosted) pada database SQLite lokal tanpa ketergantungan layanan eksternal.
 
@@ -34,12 +34,14 @@ Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) s
   - Tombol selesai yang dapat diakses di bagian atas maupun bilah bawah pengerjaan.
   - Peringatan konfirmasi sebelum mengumpulkan jika masih ada butir soal yang belum terjawab.
 - **Simulasi Ujian:**
-  - Susun ujian gabungan dari beberapa set latihan dalam satu atau berbeda mata kuliah.
+  - Susun ujian dari beberapa set latihan dalam satu mata kuliah.
+  - Pilih mata kuliah lebih dulu, lalu tentukan latihan yang diujikan.
   - Pilihan jumlah soal 30, 35, 45, atau 50 dan durasi 60, 90, atau 120 menit.
   - Soal dipilih acak dan dibagi sedapat mungkin merata antar latihan yang dipilih.
   - Timer berjalan sejak ujian dimulai, dengan peringatan visual pada 5 menit terakhir dan pengumpulan jawaban otomatis saat waktu habis.
   - Halaman hasil berisi nilai, status lulus, jumlah benar/salah/kosong, serta pembahasan lengkap setiap soal.
   - Riwayat simulasi ujian tampil di tab **Ujian** pada profil, lengkap dengan nilai, jumlah benar, durasi, dan tanggal pengerjaan.
+  - Riwayat ujian dapat dihapus satu per satu atau seluruhnya dari tab **Ujian**.
 - **Hasil dan Pembahasan:**
   - Skor instan dengan rekap butir benar, salah, dan kosong.
   - Halaman pembahasan per butir yang memuat kunci, jawaban terpilih, dan uraian penjelasan.
