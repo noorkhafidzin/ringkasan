@@ -94,7 +94,7 @@ export function BottomNav() {
             <ChevronUp size={14} className="text-gray-400 shrink-0 dark:text-gray-500" />
           </button>
         ) : (
-          /* Expanded Full State: Ringkasan | Latihan | Profile | Keluar */
+          /* Expanded Full State: Ringkasan | Latihan | Ujian | Profile | Keluar */
           <div className="flex items-center justify-between gap-1">
             {navLinks.map(({ href, label, icon: Icon, active }) => (
               <Link

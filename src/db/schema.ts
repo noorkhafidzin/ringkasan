@@ -95,6 +95,31 @@ export const attempts = sqliteTable(
   (table) => [index("attempts_quiz_idx").on(table.quizId, table.createdAt)],
 );
 
+export const examAttempts = sqliteTable(
+  "exam_attempts",
+  {
+    id: id(),
+    quizIds: text("quiz_ids", { mode: "json" })
+      .$type<string[]>()
+      .notNull(),
+    questionIds: text("question_ids", { mode: "json" })
+      .$type<string[]>()
+      .notNull(),
+    durationMinutes: integer("duration_minutes").notNull(),
+    answers: text("answers", { mode: "json" })
+      .$type<Record<string, number | null>>()
+      .notNull(),
+    score: integer("score").notNull().default(0),
+    correctCount: integer("correct_count").notNull().default(0),
+    totalQuestions: integer("total_questions").notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+  },
+  (table) => [index("exam_attempts_started_idx").on(table.startedAt)],
+);
+
 export const userSettings = sqliteTable("user_settings", {
   id: text("id").primaryKey().$defaultFn(() => "default"),
   displayName: text("display_name").notNull().default("Pembelajar"),
@@ -146,3 +171,4 @@ export type Summary = typeof summaries.$inferSelect;
 export type Quiz = typeof quizzes.$inferSelect;
 export type Question = typeof questions.$inferSelect;
 export type Attempt = typeof attempts.$inferSelect;
+export type ExamAttempt = typeof examAttempts.$inferSelect;

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BookOpen, ListChecks, User } from "lucide-react";
+import { BookOpen, GraduationCap, ListChecks, User } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -16,7 +16,9 @@ export interface NavItem {
 export function isImmersivePath(pathname: string): boolean {
   return (
     /^\/quiz\/[^/]+\/play\/?$/.test(pathname) ||
-    /^\/attempt\/[^/]+\/review(?:\/|$)/.test(pathname)
+    /^\/exam\/[^/]+\/play\/?$/.test(pathname) ||
+    /^\/attempt\/[^/]+\/review(?:\/|$)/.test(pathname) ||
+    /^\/exam\/[^/]+\/review(?:\/|$)/.test(pathname)
   );
 }
 
@@ -30,11 +32,14 @@ export function getNavItems(pathname: string): NavItem[] {
     pathname.startsWith("/quiz/") ||
     pathname.startsWith("/attempt/");
 
+  const isExamActive = pathname === "/exam" || pathname.startsWith("/exam/");
+
   const isProfileActive = pathname.startsWith("/profile");
 
   return [
     { href: "/", label: "Ringkasan", icon: BookOpen, active: isRingkasanActive },
     { href: "/quizzes", label: "Latihan", icon: ListChecks, active: isLatihanActive },
+    { href: "/exam", label: "Ujian", icon: GraduationCap, active: isExamActive },
     { href: "/profile", label: "Profile", icon: User, active: isProfileActive },
   ];
 }

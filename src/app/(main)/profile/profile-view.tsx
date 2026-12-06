@@ -26,6 +26,8 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  GraduationCap,
+  Clock,
 } from "lucide-react";
 import {
   updateProfile,
@@ -34,6 +36,7 @@ import {
   resetAllQuizAttempts,
   type PerformanceAnalysis,
 } from "@/app/actions/profile";
+import type { ExamPerformance } from "@/app/actions/exam";
 import { formatDate } from "@/lib/utils";
 
 interface UserProfileData {
@@ -46,10 +49,11 @@ interface UserProfileData {
 interface ProfileViewProps {
   profile: UserProfileData;
   analysis: PerformanceAnalysis;
+  examAnalysis: ExamPerformance;
 }
 
-export function ProfileView({ profile, analysis }: ProfileViewProps) {
-  const [activeTab, setActiveTab] = useState<"analysis" | "settings">("analysis");
+export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProps) {
+  const [activeTab, setActiveTab] = useState<"analysis" | "exams" | "settings">("analysis");
   const [isPending, startTransition] = useTransition();
 
   // Profile Edit State
@@ -188,7 +192,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
           </div>
 
           {/* Tab Selector */}
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-gray-100 dark:border-gray-800 pt-3">
+          <div className="mt-5 grid grid-cols-3 gap-2 border-t border-gray-100 dark:border-gray-800 pt-3">
             <button
               type="button"
               onClick={() => setActiveTab("analysis")}
@@ -199,7 +203,19 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
               }`}
             >
               <Trophy size={16} />
-              Pencapaian Latihan
+              <span className="truncate">Pencapaian</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("exams")}
+              className={`flex min-h-[44px] items-center justify-center gap-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === "exams"
+                  ? "bg-primary-600 text-white"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700"
+              }`}
+            >
+              <GraduationCap size={16} />
+              <span className="truncate">Ujian</span>
             </button>
             <button
               type="button"
@@ -211,7 +227,7 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
               }`}
             >
               <Settings size={16} />
-              Pengaturan Akun
+              <span className="truncate">Akun</span>
             </button>
           </div>
         </div>
@@ -472,7 +488,132 @@ export function ProfileView({ profile, analysis }: ProfileViewProps) {
           </div>
         )}
 
-        {/* TAB 2: PENGATURAN AKUN */}
+        {/* TAB 2: RIWAYAT SIMULASI UJIAN */}
+        {activeTab === "exams" && (
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-3 gap-3">
+              <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Total Ujian</p>
+                <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  {examAnalysis.totalExams}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+                  simulasi selesai
+                </p>
+              </Card>
+
+              <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Rata-rata</p>
+                <p className="mt-1 text-2xl font-bold text-primary-700 dark:text-primary-300">
+                  {examAnalysis.averageScore}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+                  dari semua ujian
+                </p>
+              </Card>
+
+              <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Terbaik</p>
+                <p className="mt-1 text-2xl font-bold text-green-700 dark:text-green-400">
+                  {examAnalysis.bestScore ?? "—"}
+                </p>
+                <p className="mt-1 text-[11px] text-gray-400 dark:text-gray-500">
+                  nilai tertinggi
+                </p>
+              </Card>
+            </div>
+
+            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-800/50 p-3.5 text-xs text-gray-600 dark:text-gray-400">
+              <span className="font-semibold text-gray-900 dark:text-gray-100">Simulasi Ujian: </span>
+              soal diambil acak dari latihan yang dipilih dan dibagi rata. Ujian dinyatakan{" "}
+              <span className="font-semibold text-green-700 dark:text-green-400">Lulus</span> bila
+              nilai mencapai minimal{" "}
+              <span className="font-semibold text-gray-900 dark:text-gray-100">80</span>. Riwayat di
+              bawah menyimpan nilai, jumlah benar, dan waktu pengerjaan setiap ujian.
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+                  Riwayat Simulasi Ujian
+                </h3>
+                <Link href="/exam">
+                  <Button size="sm" variant="outline" className="min-h-[36px] text-xs gap-1.5">
+                    <GraduationCap size={14} />
+                    Ujian Baru
+                  </Button>
+                </Link>
+              </div>
+
+              {examAnalysis.items.length === 0 ? (
+                <div className="rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 p-8 text-center">
+                  <GraduationCap size={28} className="mx-auto text-gray-300 dark:text-gray-600" />
+                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Belum ada simulasi ujian yang diselesaikan.
+                  </p>
+                  <Link href="/exam" className="mt-3 inline-block">
+                    <Button size="sm" className="gap-1.5">
+                      <Play size={14} />
+                      Mulai Simulasi
+                    </Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2.5">
+                  {examAnalysis.items.map((exam) => (
+                    <Link key={exam.id} href={`/exam/${exam.id}`}>
+                      <Card className="p-4 border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-primary-200 transition-colors dark:hover:border-primary-700">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <span className="text-[10px] font-semibold text-primary-600 dark:text-primary-400 uppercase tracking-wide">
+                              Simulasi Ujian
+                            </span>
+                            <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm mt-0.5 line-clamp-2 break-words [overflow-wrap:anywhere]">
+                              {exam.quizTitles.length > 0
+                                ? exam.quizTitles.join(" · ")
+                                : `${exam.quizCount} latihan`}
+                            </h4>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                              {exam.totalQuestions} soal · {exam.durationMinutes} menit · Benar{" "}
+                              {exam.correctCount}/{exam.totalQuestions}
+                            </p>
+                          </div>
+
+                          <Badge
+                            variant={
+                              exam.score >= 80
+                                ? "success"
+                                : exam.score >= 60
+                                  ? "warning"
+                                  : "danger"
+                            }
+                            className="shrink-0 flex items-center gap-1 font-semibold"
+                          >
+                            {exam.score >= 80 ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+                            {exam.score >= 80 ? "Lulus" : "Nilai"} ({exam.score})
+                          </Badge>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5">
+                          <span className="flex items-center gap-1 text-[11px] text-gray-400 dark:text-gray-500">
+                            <Clock size={12} />
+                            {formatDate(exam.completedAt)}
+                          </span>
+                          <span className="flex items-center gap-1 text-xs font-medium text-primary-700 dark:text-primary-300">
+                            Lihat Hasil
+                            <ArrowRight size={13} />
+                          </span>
+                        </div>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: PENGATURAN AKUN */}
         {activeTab === "settings" && (
           <div className="flex flex-col gap-5">
             {/* Tampilan */}

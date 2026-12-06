@@ -1,6 +1,6 @@
 # Website Belajar (Ringkasan dan Latihan Soal)
 
-Versi: 0.2.2
+Versi: 0.3.0
 
 Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) serta mengerjakan latihan soal pilihan ganda dengan pembahasan per butir. Seluruh data tersimpan secara mandiri (self-hosted) pada database SQLite lokal tanpa ketergantungan layanan eksternal.
 
@@ -33,6 +33,13 @@ Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) s
   - Jawaban tersimpan otomatis pada `sessionStorage` sehingga data tidak hilang saat halaman termuat ulang.
   - Tombol selesai yang dapat diakses di bagian atas maupun bilah bawah pengerjaan.
   - Peringatan konfirmasi sebelum mengumpulkan jika masih ada butir soal yang belum terjawab.
+- **Simulasi Ujian:**
+  - Susun ujian gabungan dari beberapa set latihan dalam satu atau berbeda mata kuliah.
+  - Pilihan jumlah soal 30, 35, 45, atau 50 dan durasi 60, 90, atau 120 menit.
+  - Soal dipilih acak dan dibagi sedapat mungkin merata antar latihan yang dipilih.
+  - Timer berjalan sejak ujian dimulai, dengan peringatan visual pada 5 menit terakhir dan pengumpulan jawaban otomatis saat waktu habis.
+  - Halaman hasil berisi nilai, status lulus, jumlah benar/salah/kosong, serta pembahasan lengkap setiap soal.
+  - Riwayat simulasi ujian tampil di tab **Ujian** pada profil, lengkap dengan nilai, jumlah benar, durasi, dan tanggal pengerjaan.
 - **Hasil dan Pembahasan:**
   - Skor instan dengan rekap butir benar, salah, dan kosong.
   - Halaman pembahasan per butir yang memuat kunci, jawaban terpilih, dan uraian penjelasan.
@@ -43,10 +50,11 @@ Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) s
   - Evaluasi kelulusan latihan dengan standar passing grade minimal 80% benar.
   - Rekap statistik: tingkat kelulusan dari set yang sudah dikerjakan, jumlah set lulus, rata-rata skor terbaru, dan total percobaan.
   - Riwayat set latihan dengan filter sudah atau belum dikerjakan serta tombol tampilkan semua agar daftar tetap ringkas.
+  - Tab **Ujian** berisi rekap total simulasi, rata-rata nilai, nilai terbaik, dan riwayat ujian.
   - Tombol reset hasil latihan per materi atau reset seluruh riwayat latihan.
 - **Navigasi Utama:**
-  - Bilah navigasi bawah 4 menu: Ringkasan, Latihan, Profile, dan Keluar.
-  - Navigasi bawah otomatis disembunyikan saat pengguna sedang berada dalam mode pengerjaan kuis.
+  - Bilah navigasi bawah 5 menu: Ringkasan, Latihan, Ujian, Profile, dan Keluar.
+  - Navigasi bawah otomatis disembunyikan saat pengguna sedang berada dalam mode pengerjaan kuis atau ujian serta pembahasan.
 
 ---
 
