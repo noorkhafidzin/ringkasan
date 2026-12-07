@@ -4,7 +4,11 @@ Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip
 
 ## [Unreleased]
 
-Simulasi ujian dengan waktu terbatas, penilaian, dan riwayat.
+Belum ada perubahan.
+
+## [0.3.0] - 2026-12-07
+
+Simulasi ujian dengan waktu terbatas, riwayat yang dapat dihapus, serta halaman penyimpanan dan pembersihan gambar yatim.
 
 ### Ditambahkan
 - Halaman **Simulasi Ujian** (`/exam`) untuk menyusun ujian dari beberapa set latihan pada satu mata kuliah.
