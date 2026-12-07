@@ -54,6 +54,12 @@ Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) s
   - Riwayat set latihan dengan filter sudah atau belum dikerjakan serta tombol tampilkan semua agar daftar tetap ringkas.
   - Tab **Ujian** berisi rekap total simulasi, rata-rata nilai, nilai terbaik, dan riwayat ujian.
   - Tombol reset hasil latihan per materi atau reset seluruh riwayat latihan.
+- **Penyimpanan dan Database:**
+  - Halaman `/storage` untuk melihat ukuran database, WAL, isi setiap tabel, dan ukuran teks ringkasan.
+  - Rekap gambar tersimpan di server, termasuk gambar yang sudah tersematkan dan yang belum tersematkan di ringkasan mana pun.
+  - Deteksi referensi gambar yang hilang beserta ringkasan yang merujuknya.
+  - Pembersihan gambar yatim dengan pratinjau dan konfirmasi sebelum dihapus.
+  - Informasi backup terakhir dan ruang disk server.
 - **Navigasi Utama:**
   - Bilah navigasi bawah 5 menu: Ringkasan, Latihan, Ujian, Profile, dan Keluar.
   - Navigasi bawah otomatis disembunyikan saat pengguna sedang berada dalam mode pengerjaan kuis atau ujian serta pembahasan.

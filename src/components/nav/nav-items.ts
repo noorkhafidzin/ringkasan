@@ -34,7 +34,8 @@ export function getNavItems(pathname: string): NavItem[] {
 
   const isExamActive = pathname === "/exam" || pathname.startsWith("/exam/");
 
-  const isProfileActive = pathname.startsWith("/profile");
+  const isProfileActive =
+    pathname.startsWith("/profile") || pathname.startsWith("/storage");
 
   return [
     { href: "/", label: "Ringkasan", icon: BookOpen, active: isRingkasanActive },

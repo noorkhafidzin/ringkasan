@@ -17,6 +17,12 @@ Simulasi ujian dengan waktu terbatas, penilaian, dan riwayat.
 - Tab **Ujian** di profil berisi total ujian, rata-rata nilai, nilai terbaik, dan riwayat setiap simulasi ujian.
 - Hapus riwayat simulasi ujian satu per satu atau seluruh riwayat dari tab **Ujian**.
 - Menu **Ujian** pada sidebar desktop dan navigasi bawah mobile.
+- Halaman **Penyimpanan dan Database** (`/storage`) berisi ukuran file database, WAL, dan shared memory, jumlah data setiap tabel, serta ukuran teks ringkasan.
+- Rincian gambar yang tersimpan di server: total berkas, ukuran, jumlah yang tersematkan di ringkasan, dan jumlah yang tidak tersematkan.
+- Deteksi gambar yatim, yaitu berkas di folder uploads yang tidak dirujuk ringkasan mana pun, lengkap dengan pratinjau dan tombol hapus untuk membersihkannya.
+- Deteksi referensi gambar yang hilang dari server beserta judul ringkasan yang masih merujuknya.
+- Informasi jumlah dan ukuran backup terakhir serta ruang disk server yang tersedia.
+- Tautan **Penyimpanan dan Database** pada tab **Akun** di profil.
 
 ### Diubah
 - Navigasi utama kini memuat Ringkasan, Latihan, Ujian, Profile, dan Keluar.

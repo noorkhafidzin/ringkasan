@@ -28,6 +28,7 @@ import {
   ChevronUp,
   GraduationCap,
   Clock,
+  Database,
 } from "lucide-react";
 import {
   updateProfile,
@@ -674,6 +675,30 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
         {/* TAB 3: PENGATURAN AKUN */}
         {activeTab === "settings" && (
           <div className="flex flex-col gap-5">
+            {/* Penyimpanan & Database */}
+            <Card className="border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+              <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
+                <div className="flex items-center gap-2">
+                  <Database size={18} className="text-primary-600 dark:text-primary-400" />
+                  <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
+                    Penyimpanan & Database
+                  </h3>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Lihat ukuran database, gambar tersimpan, gambar yang tidak tersematkan,
+                  dan backup terakhir.
+                </p>
+                <Link href="/storage" className="mt-3 block">
+                  <Button variant="outline" className="w-full min-h-[44px] gap-2">
+                    <Database size={16} />
+                    Buka Penyimpanan
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
             {/* Tampilan */}
             <Card className="border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
               <CardHeader className="pb-3 border-b border-gray-100 dark:border-gray-800">
