@@ -13,10 +13,16 @@ Pencadangan dan pemulihan langsung dari halaman Penyimpanan dan Database.
 - Dukungan pemulihan untuk backup folder lengkap (database dan gambar) maupun berkas `.db` lama dari `npm run backup`.
 - Validasi integritas database, kecocokan struktur tabel, dan pemeriksaan relasi sebelum data backup dipakai.
 - Penggantian gambar yang aman: gambar lama dipulihkan kembali jika pemulihan database gagal.
+- Tombol **Unduh** pada setiap backup untuk menyimpan berkas `.db` atau arsip `.zip` berisi database dan gambar ke perangkat.
+- Tombol **Hapus** pada setiap backup dengan dialog konfirmasi, tanpa mengubah data aplikasi yang sedang aktif.
+- Tombol **Pulihkan file** untuk memulihkan backup dari berkas `.db` atau `.zip` yang diunggah langsung lewat browser.
+- Pemulihan dari arsip ZIP memulihkan database sekaligus gambar, sedangkan berkas `.db` hanya memulihkan database.
 
 ### Diubah
 - Folder `backups/` kini menyimpan backup lengkap sebagai subfolder berisi `app.db`, `uploads/`, dan `manifest.json`, sementara berkas `.db` lama tetap dikenali.
 - Daftar backup otomatis dibatasi tujuh salinan terbaru, sama seperti skrip `npm run backup`.
+- Setiap baris backup kini memiliki aksi unduh, pulihkan, dan hapus.
+- Folder `backups/` dipasang sebagai volume Docker agar backup tetap ada saat container dibuat ulang.
 
 ## [0.3.0] - 2026-12-07
 

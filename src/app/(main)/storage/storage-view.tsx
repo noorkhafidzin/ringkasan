@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import type { ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TopBar } from "@/components/nav/top-bar";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteOrphanImages } from "@/app/actions/storage";
 import {
   createBackupAction,
+  deleteBackupAction,
   restoreBackupAction,
 } from "@/app/actions/backup";
 import { cn, formatBytes, formatDate } from "@/lib/utils";
@@ -21,11 +23,13 @@ import {
   Archive,
   CheckCircle2,
   Database,
+  Download,
   Image as ImageIcon,
   Plus,
   RotateCcw,
   Server,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 interface StorageViewProps {
@@ -71,11 +75,14 @@ function CountTile({ label, value }: { label: string; value: number }) {
 
 export function StorageView({ overview }: StorageViewProps) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [restoreTarget, setRestoreTarget] = useState<BackupEntry | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BackupEntry | null>(null);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [isPending, startTransition] = useTransition();
   const [activeAction, setActiveAction] = useState<
-    "create" | "restore" | "delete" | null
+    "create" | "restore" | "delete" | "delete-backup" | "upload" | null
   >(null);
   const [message, setMessage] = useState<{
     type: "success" | "error";
@@ -91,6 +98,7 @@ export function StorageView({ overview }: StorageViewProps) {
     disk && disk.totalBytes > 0
       ? Math.round((diskUsed / disk.totalBytes) * 100)
       : 0;
+  const uploadIsArchive = uploadFile?.name.toLowerCase().endsWith(".zip") ?? false;
 
   function handleDelete() {
     setActiveAction("delete");
@@ -162,6 +170,97 @@ export function StorageView({ overview }: StorageViewProps) {
         }
       } catch {
         setMessage({ type: "error", text: "Gagal memulihkan backup. Coba lagi." });
+      } finally {
+        setActiveAction(null);
+      }
+    });
+  }
+
+  function handleDeleteBackup() {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setActiveAction("delete-backup");
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const result = await deleteBackupAction(target.name);
+        setDeleteTarget(null);
+        if (result.ok) {
+          setMessage({
+            type: "success",
+            text: `Backup ${target.name} dihapus.`,
+          });
+          router.refresh();
+        } else {
+          setMessage({ type: "error", text: result.error });
+        }
+      } catch {
+        setMessage({ type: "error", text: "Gagal menghapus backup. Coba lagi." });
+      } finally {
+        setActiveAction(null);
+      }
+    });
+  }
+
+  function handleFileSelected(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = "";
+
+    if (!file) return;
+    if (!/\.(db|zip)$/i.test(file.name)) {
+      setMessage({
+        type: "error",
+        text: "Pilih berkas backup berformat .db atau .zip.",
+      });
+      return;
+    }
+
+    setMessage(null);
+    setUploadFile(file);
+  }
+
+  function handleUploadRestore() {
+    if (!uploadFile) return;
+    const file = uploadFile;
+    setActiveAction("upload");
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const form = new FormData();
+        form.set("file", file);
+
+        const response = await fetch("/api/backups/restore", {
+          method: "POST",
+          body: form,
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | {
+              ok?: boolean;
+              error?: string;
+              result?: { uploadsRestored?: boolean; uploadFiles?: number };
+            }
+          | null;
+
+        if (response.ok && payload?.ok) {
+          setUploadFile(null);
+          setMessage({
+            type: "success",
+            text: payload.result?.uploadsRestored
+              ? `Berkas backup dipulihkan beserta ${payload.result.uploadFiles ?? 0} gambar.`
+              : "Berkas backup database dipulihkan. Gambar saat ini tidak diubah.",
+          });
+          router.refresh();
+        } else {
+          setMessage({
+            type: "error",
+            text: payload?.error ?? "Gagal memulihkan berkas backup.",
+          });
+        }
+      } catch {
+        setMessage({
+          type: "error",
+          text: "Gagal mengunggah berkas backup. Coba lagi.",
+        });
       } finally {
         setActiveAction(null);
       }
@@ -452,16 +551,36 @@ export function StorageView({ overview }: StorageViewProps) {
                 </p>
               </div>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              className="min-h-[44px] gap-1.5"
-              onClick={handleCreateBackup}
-              disabled={isPending}
-            >
-              <Plus size={15} />
-              {activeAction === "create" ? "Membuat..." : "Buat backup"}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".db,.zip,application/zip,application/vnd.sqlite3"
+                className="hidden"
+                onChange={handleFileSelected}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] gap-1.5"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isPending}
+              >
+                <Upload size={15} />
+                Pulihkan file
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-[44px] gap-1.5"
+                onClick={handleCreateBackup}
+                disabled={isPending}
+              >
+                <Plus size={15} />
+                {activeAction === "create" ? "Membuat..." : "Buat backup"}
+              </Button>
+            </div>
           </div>
 
           <dl className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
@@ -469,6 +588,11 @@ export function StorageView({ overview }: StorageViewProps) {
             <StatRow label="Jumlah backup" value={`${backups.count} berkas`} />
             <StatRow label="Total backup" value={formatBytes(backups.totalBytes)} />
           </dl>
+
+          <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
+            Unduh backup untuk menyimpan salinan di luar server. Berkas .db atau
+            .zip dapat dipulihkan kembali lewat tombol Pulihkan file.
+          </p>
 
           <h3 className="mt-4 text-xs font-semibold text-gray-700 dark:text-gray-300">
             Daftar backup
@@ -500,17 +624,40 @@ export function StorageView({ overview }: StorageViewProps) {
                         : " · database saja"}
                     </p>
                   </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="min-h-[44px] gap-1.5"
-                    onClick={() => setRestoreTarget(backup)}
-                    disabled={isPending}
-                  >
-                    <RotateCcw size={14} />
-                    Pulihkan
-                  </Button>
+                  <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                    <a
+                      href={`/api/backups/${encodeURIComponent(backup.name)}`}
+                      className={cn(
+                        buttonVariants({ variant: "outline", size: "sm" }),
+                        "min-h-[44px] gap-1.5",
+                      )}
+                    >
+                      <Download size={14} />
+                      Unduh
+                    </a>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-[44px] gap-1.5"
+                      onClick={() => setRestoreTarget(backup)}
+                      disabled={isPending}
+                    >
+                      <RotateCcw size={14} />
+                      Pulihkan
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="danger-outline"
+                      size="sm"
+                      className="min-h-[44px] gap-1.5"
+                      onClick={() => setDeleteTarget(backup)}
+                      disabled={isPending}
+                    >
+                      <Trash2 size={14} />
+                      Hapus
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -579,6 +726,90 @@ export function StorageView({ overview }: StorageViewProps) {
               disabled={isPending}
             >
               {activeAction === "restore" ? "Memulihkan..." : "Pulihkan"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (!isPending) setDeleteTarget(null);
+        }}
+        title="Hapus Backup"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Hapus backup{" "}
+            <span className="font-medium break-all">{deleteTarget?.name}</span>?
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Berkas backup akan dihapus permanen. Data aplikasi yang sedang aktif
+            tidak berubah.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              className="min-h-[44px]"
+              onClick={() => setDeleteTarget(null)}
+              disabled={isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="danger"
+              className="min-h-[44px]"
+              onClick={handleDeleteBackup}
+              disabled={isPending}
+            >
+              {activeAction === "delete-backup" ? "Menghapus..." : "Hapus Backup"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={uploadFile !== null}
+        onClose={() => {
+          if (!isPending) setUploadFile(null);
+        }}
+        title="Pulihkan dari Berkas"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Pulihkan data dari{" "}
+            <span className="font-medium break-all">{uploadFile?.name}</span>?
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Ukuran berkas {uploadFile ? formatBytes(uploadFile.size) : "0 B"}.
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Isi database saat ini akan diganti dengan data dalam berkas.
+            {uploadIsArchive
+              ? " Gambar dari arsip ZIP juga akan dipulihkan."
+              : " Berkas .db hanya memuat database, gambar saat ini tidak diubah."}
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Pengaturan akun dan kata sandi juga mengikuti isi backup.
+          </p>
+          <p className="text-xs font-medium text-red-600 dark:text-red-400">
+            Buat backup terbaru dulu jika ada perubahan yang ingin disimpan.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              className="min-h-[44px]"
+              onClick={() => setUploadFile(null)}
+              disabled={isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              className="min-h-[44px]"
+              onClick={handleUploadRestore}
+              disabled={isPending}
+            >
+              {activeAction === "upload" ? "Memulihkan..." : "Pulihkan"}
             </Button>
           </div>
         </div>

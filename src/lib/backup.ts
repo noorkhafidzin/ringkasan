@@ -4,6 +4,11 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { db } from "@/db";
+import {
+  createBackupArchive,
+  isBackupName,
+  parseBackupArchive,
+} from "./backup-format";
 import { isStoredName, uploadDir } from "./uploads";
 
 export type BackupKind = "full" | "database";
@@ -23,6 +28,12 @@ export interface RestoreResult {
   kind: BackupKind;
   uploadsRestored: boolean;
   uploadFiles: number;
+}
+
+export interface BackupDownload {
+  fileName: string;
+  contentType: string;
+  data: Uint8Array;
 }
 
 export const BACKUP_LIMIT = 7;
@@ -72,6 +83,14 @@ async function statOrNull(target: string) {
   }
 }
 
+async function readFileOrNull(target: string): Promise<Uint8Array | null> {
+  try {
+    return await fs.readFile(target);
+  } catch {
+    return null;
+  }
+}
+
 async function storedUploadFiles(dir: string) {
   let entries;
   try {
@@ -111,7 +130,7 @@ async function backupSource(name: string): Promise<{
   databaseFile: string;
   uploadsDir: string | null;
 }> {
-  if (!/^app-[A-Za-z0-9._-]+$/.test(name) || path.basename(name) !== name) {
+  if (!isBackupName(name)) {
     throw new Error("Nama backup tidak valid.");
   }
 
@@ -155,7 +174,7 @@ export async function listBackups(): Promise<BackupEntry[]> {
   const backups: BackupEntry[] = [];
 
   for (const entry of entries) {
-    if (entry.isDirectory() && /^app-[A-Za-z0-9._-]+$/.test(entry.name)) {
+    if (entry.isDirectory() && isBackupName(entry.name)) {
       const dir = path.join(root, entry.name);
       const databaseStat = await statOrNull(path.join(dir, "app.db"));
       if (!databaseStat?.isFile()) continue;
@@ -286,6 +305,58 @@ export async function createBackup(): Promise<BackupEntry> {
       await fs.rm(target, { recursive: true, force: true }).catch(() => {});
       throw error;
     }
+  });
+}
+
+export async function downloadBackup(name: string): Promise<BackupDownload> {
+  const source = await backupSource(name);
+
+  if (source.kind === "database") {
+    const data = await fs.readFile(source.databaseFile);
+    return {
+      fileName: name,
+      contentType: "application/vnd.sqlite3",
+      data,
+    };
+  }
+
+  const database = await fs.readFile(source.databaseFile);
+  const manifest = await readFileOrNull(
+    path.join(backupDirectory(), name, "manifest.json"),
+  );
+
+  const uploads: { name: string; data: Uint8Array }[] = [];
+  if (source.uploadsDir) {
+    for (const file of await storedUploadFiles(source.uploadsDir)) {
+      uploads.push({
+        name: file.name,
+        data: await fs.readFile(path.join(source.uploadsDir, file.name)),
+      });
+    }
+  }
+
+  return {
+    fileName: `${name}.zip`,
+    contentType: "application/zip",
+    data: createBackupArchive({ database, manifest, uploads }),
+  };
+}
+
+export async function deleteBackup(name: string): Promise<void> {
+  return withOperationLock(async () => {
+    if (!isBackupName(name)) {
+      throw new Error("Nama backup tidak valid.");
+    }
+
+    const target = path.join(backupDirectory(), name);
+    const stat = await statOrNull(target);
+    if (!stat) throw new Error("Backup tidak ditemukan.");
+
+    if (!stat.isDirectory() && !(stat.isFile() && name.toLowerCase().endsWith(".db"))) {
+      throw new Error("Berkas backup tidak valid.");
+    }
+
+    await fs.rm(target, { recursive: true, force: true });
   });
 }
 
@@ -486,33 +557,96 @@ async function rollbackUploads(handle: { oldDir: string; newNames: string[] }) {
   await fs.rm(handle.oldDir, { recursive: true, force: true }).catch(() => {});
 }
 
+async function performRestore(source: {
+  name: string;
+  kind: BackupKind;
+  databaseFile: string;
+  uploadsDir: string | null;
+}): Promise<RestoreResult> {
+  const staged = source.uploadsDir
+    ? await stageBackupUploads(source.uploadsDir)
+    : null;
+  let uploadHandle: { oldDir: string; newNames: string[] } | null = null;
+
+  try {
+    uploadHandle = staged ? await swapUploads(staged) : null;
+    restoreDatabase(source.databaseFile);
+  } catch (error) {
+    if (uploadHandle) await rollbackUploads(uploadHandle);
+    throw error;
+  } finally {
+    if (staged) {
+      await fs.rm(staged.dir, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
+  if (uploadHandle) await finishUploadSwap(uploadHandle);
+
+  return {
+    name: source.name,
+    kind: source.kind,
+    uploadsRestored: Boolean(staged),
+    uploadFiles: staged?.names.length ?? 0,
+  };
+}
+
 export async function restoreBackup(name: string): Promise<RestoreResult> {
   return withOperationLock(async () => {
     const source = await backupSource(name);
-    const staged = source.uploadsDir
-      ? await stageBackupUploads(source.uploadsDir)
-      : null;
-    let uploadHandle: { oldDir: string; newNames: string[] } | null = null;
+    return performRestore({ name, ...source });
+  });
+}
 
-    try {
-      uploadHandle = staged ? await swapUploads(staged) : null;
-      restoreDatabase(source.databaseFile);
-    } catch (error) {
-      if (uploadHandle) await rollbackUploads(uploadHandle);
-      throw error;
-    } finally {
-      if (staged) {
-        await fs.rm(staged.dir, { recursive: true, force: true }).catch(() => {});
-      }
+export async function restoreUploadedBackup(
+  fileName: string,
+  data: Uint8Array,
+): Promise<RestoreResult> {
+  return withOperationLock(async () => {
+    const displayName =
+      path.basename(fileName.replaceAll("\\", "/")) || "berkas backup";
+    const lower = displayName.toLowerCase();
+    if (!lower.endsWith(".db") && !lower.endsWith(".zip")) {
+      throw new Error("Format berkas harus .db atau .zip.");
     }
 
-    if (uploadHandle) await finishUploadSwap(uploadHandle);
+    const root = backupDirectory();
+    await fs.mkdir(root, { recursive: true });
+    const tempDir = path.join(root, `.upload-${randomUUID()}`);
+    await fs.mkdir(tempDir, { recursive: false });
 
-    return {
-      name,
-      kind: source.kind,
-      uploadsRestored: Boolean(staged),
-      uploadFiles: staged?.names.length ?? 0,
-    };
+    try {
+      const databaseFile = path.join(tempDir, "app.db");
+
+      if (lower.endsWith(".db")) {
+        await fs.writeFile(databaseFile, data);
+        return await performRestore({
+          name: displayName,
+          kind: "database",
+          databaseFile,
+          uploadsDir: null,
+        });
+      }
+
+      const parsed = parseBackupArchive(data);
+      await fs.writeFile(databaseFile, parsed.database);
+
+      let uploadsDir: string | null = null;
+      if (parsed.hasUploads) {
+        uploadsDir = path.join(tempDir, "uploads");
+        await fs.mkdir(uploadsDir, { recursive: true });
+        for (const upload of parsed.uploads) {
+          await fs.writeFile(path.join(uploadsDir, upload.name), upload.data);
+        }
+      }
+
+      return await performRestore({
+        name: displayName,
+        kind: uploadsDir ? "full" : "database",
+        databaseFile,
+        uploadsDir,
+      });
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    }
   });
 }

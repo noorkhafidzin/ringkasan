@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAuthForAction } from "@/lib/auth";
 import {
   createBackup,
+  deleteBackup,
   restoreBackup,
   type BackupEntry,
   type RestoreResult,
@@ -16,6 +17,8 @@ type BackupActionResult =
 type RestoreActionResult =
   | { ok: true; result: RestoreResult }
   | { ok: false; error: string };
+
+type DeleteActionResult = { ok: true } | { ok: false; error: string };
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
@@ -48,5 +51,22 @@ export async function restoreBackupAction(name: string): Promise<RestoreActionRe
   } catch (error) {
     console.error("Gagal memulihkan backup", error);
     return { ok: false, error: errorMessage(error, "Gagal memulihkan backup.") };
+  }
+}
+
+export async function deleteBackupAction(name: string): Promise<DeleteActionResult> {
+  await requireAuthForAction();
+
+  if (typeof name !== "string" || name.length === 0 || name.length > 200) {
+    return { ok: false, error: "Nama backup tidak valid." };
+  }
+
+  try {
+    await deleteBackup(name);
+    revalidatePath("/storage");
+    return { ok: true };
+  } catch (error) {
+    console.error("Gagal menghapus backup", error);
+    return { ok: false, error: errorMessage(error, "Gagal menghapus backup.") };
   }
 }
