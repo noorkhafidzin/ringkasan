@@ -23,6 +23,7 @@ Pencadangan dan pemulihan langsung dari halaman Penyimpanan dan Database.
 - Daftar backup otomatis dibatasi tujuh salinan terbaru, sama seperti skrip `npm run backup`.
 - Setiap baris backup kini memiliki aksi unduh, pulihkan, dan hapus.
 - Folder `backups/` dipasang sebagai volume Docker agar backup tetap ada saat container dibuat ulang.
+- Image Docker kini menyiapkan `/app/backups` dengan izin tulis untuk pengguna aplikasi, dan pesan galat menyebutkan folder yang perlu diperiksa saat izin ditolak.
 
 ## [0.3.0] - 2026-12-07
 

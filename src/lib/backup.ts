@@ -67,6 +67,24 @@ export function backupDirectory(): string {
   );
 }
 
+async function ensureBackupDirectory(): Promise<string> {
+  const root = backupDirectory();
+
+  try {
+    await fs.mkdir(root, { recursive: true });
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EACCES" || code === "EPERM" || code === "EROFS") {
+      throw new Error(
+        `Folder backup tidak dapat ditulis (${root}). Periksa izin folder untuk pengguna aplikasi.`,
+      );
+    }
+    throw error;
+  }
+
+  return root;
+}
+
 export function displayRuntimePath(target: string): string {
   const relative = path.relative(process.cwd(), target);
   if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
@@ -245,8 +263,7 @@ async function pruneBackups() {
 
 export async function createBackup(): Promise<BackupEntry> {
   return withOperationLock(async () => {
-    const root = backupDirectory();
-    await fs.mkdir(root, { recursive: true });
+    const root = await ensureBackupDirectory();
 
     const createdAt = Date.now();
     const name = `app-${new Date(createdAt).toISOString().replace(/[:.]/g, "-")}`;
@@ -609,8 +626,7 @@ export async function restoreUploadedBackup(
       throw new Error("Format berkas harus .db atau .zip.");
     }
 
-    const root = backupDirectory();
-    await fs.mkdir(root, { recursive: true });
+    const root = await ensureBackupDirectory();
     const tempDir = path.join(root, `.upload-${randomUUID()}`);
     await fs.mkdir(tempDir, { recursive: false });
 

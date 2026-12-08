@@ -165,6 +165,7 @@ services:
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads
+      - ./backups:/app/backups
     environment:
       - AUTH_PASSWORD_HASH=${AUTH_PASSWORD_HASH}
       - SESSION_SECRET=${SESSION_SECRET}
@@ -198,6 +199,14 @@ docker compose up -d
 Aplikasi berjalan pada port `3000` dengan volume persisten:
 - `./data`: menyimpan berkas database SQLite (`app.db`).
 - `./uploads`: menyimpan berkas lampiran materi.
+- `./backups`: menyimpan berkas backup database dan gambar.
+
+Container berjalan sebagai pengguna non-root dengan UID `1001`. Pada server Linux, pastikan ketiga folder tersebut dapat ditulis oleh UID tersebut. Jika muncul galat `EACCES: permission denied` saat membuat backup, sesuaikan kepemilikan folder:
+
+```bash
+mkdir -p data uploads backups
+sudo chown -R 1001:1001 data uploads backups
+```
 
 ### 3. Reverse Proxy dengan Caddy
 Gunakan konfigurasi berikut pada berkas `Caddyfile`:

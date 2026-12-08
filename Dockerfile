@@ -37,8 +37,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder /app/drizzle ./drizzle
 
 # Data volumes
-RUN mkdir -p /app/data /app/uploads && chown -R nextjs:nodejs /app/data /app/uploads
-VOLUME ["/app/data", "/app/uploads"]
+RUN mkdir -p /app/data /app/uploads /app/backups && chown -R nextjs:nodejs /app/data /app/uploads /app/backups
+VOLUME ["/app/data", "/app/uploads", "/app/backups"]
 
 USER nextjs
 
