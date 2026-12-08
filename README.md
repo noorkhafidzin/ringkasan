@@ -1,6 +1,6 @@
 # Website Belajar (Ringkasan dan Latihan Soal)
 
-Versi: 0.3.0
+Versi: 0.4.0
 
 Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) serta mengerjakan latihan soal pilihan ganda dengan pembahasan per butir. Seluruh data tersimpan secara mandiri (self-hosted) pada database SQLite lokal tanpa ketergantungan layanan eksternal.
 

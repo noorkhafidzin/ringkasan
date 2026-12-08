@@ -2,7 +2,7 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-08
 
 Pencadangan dan pemulihan langsung dari halaman Penyimpanan dan Database.
 
