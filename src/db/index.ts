@@ -7,7 +7,9 @@ import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3"
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import * as schema from "./schema";
 
-export type AppDatabase = BetterSQLite3Database<typeof schema>;
+export type AppDatabase = BetterSQLite3Database<typeof schema> & {
+  $client: Database.Database;
+};
 
 const globalForDb = globalThis as unknown as {
   __ringkasanDb?: AppDatabase;

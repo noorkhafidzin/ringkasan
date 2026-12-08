@@ -59,6 +59,7 @@ Aplikasi web mobile-first untuk mencatat ringkasan materi (Markdown dan KaTeX) s
   - Rekap gambar tersimpan di server, termasuk gambar yang sudah tersematkan dan yang belum tersematkan di ringkasan mana pun.
   - Deteksi referensi gambar yang hilang beserta ringkasan yang merujuknya.
   - Pembersihan gambar yatim dengan pratinjau dan konfirmasi sebelum dihapus.
+  - Pembuatan, daftar, dan pemulihan backup langsung dari halaman penyimpanan.
   - Informasi backup terakhir dan ruang disk server.
 - **Navigasi Utama:**
   - Bilah navigasi bawah 5 menu: Ringkasan, Latihan, Ujian, Profile, dan Keluar.
@@ -210,11 +211,13 @@ domain-kamu.com {
 ## Prosedur Pencadangan dan Pemulihan Data
 
 ### Backup
-Jalankan skrip pencadangan bawaan:
+Backup dapat dibuat dari halaman **Penyimpanan dan Database** melalui tombol **Buat backup**. Setiap backup lengkap disimpan sebagai subfolder di `backups/` dengan isi `app.db`, folder `uploads/`, dan `manifest.json`. Daftar backup pada halaman tersebut dapat dipakai untuk memulihkan data tanpa terminal.
+
+Pencadangan juga dapat dijalankan dari terminal:
 ```bash
 npm run backup
 ```
-Skrip ini memanfaatkan perintah SQLite `VACUUM INTO` untuk menghasilkan snapshot konsisten dari basis data yang sedang aktif. Berkas disimpan di direktori `backups/app-YYYY-MM-DDTHH-mm-ss.db` (otomatis mempertahankan 7 salinan terbaru).
+Skrip ini memanfaatkan perintah SQLite `VACUUM INTO` untuk menghasilkan snapshot konsisten dari basis data yang sedang aktif. Berkas disimpan di direktori `backups/app-YYYY-MM-DDTHH-mm-ss.db`. Aplikasi mempertahankan tujuh backup terbaru, baik backup lengkap maupun berkas `.db` lama.
 
 Contoh cron harian pada pukul 02.00 dini hari:
 ```cron
@@ -222,6 +225,12 @@ Contoh cron harian pada pukul 02.00 dini hari:
 ```
 
 ### Restore
+Pemulihan dari aplikasi:
+1. Buka **Penyimpanan dan Database** dari tab **Akun** di profil.
+2. Pilih backup pada bagian **Daftar backup**, lalu tekan **Pulihkan**.
+3. Konfirmasi pada dialog. Database dan gambar saat ini akan diganti dengan isi backup.
+
+Pemulihan manual untuk berkas `.db`:
 1. Hentikan aplikasi: `docker compose down` (atau matikan proses node).
 2. Salin berkas backup ke lokasi aktif:
    ```bash

@@ -14,6 +14,13 @@ import {
 } from "@/db/schema";
 import { referencedImageNames } from "./image-tokens";
 import { deleteStoredImages, isStoredName, uploadDir } from "./uploads";
+import {
+  backupDirectory,
+  databaseFilePath,
+  displayRuntimePath,
+  listBackups,
+  type BackupEntry,
+} from "./backup";
 
 export interface StorageFileInfo {
   name: string;
@@ -59,35 +66,10 @@ export interface StorageOverview {
     dir: string;
     count: number;
     totalBytes: number;
-    latest: StorageFileInfo | null;
+    latest: BackupEntry | null;
+    entries: BackupEntry[];
   };
   disk: { totalBytes: number; freeBytes: number } | null;
-}
-
-function resolveRuntimePath(value: string | undefined, fallback: string): string {
-  return path.resolve(value ?? fallback);
-}
-
-function databaseFile(): string {
-  return resolveRuntimePath(
-    process.env.DATABASE_PATH,
-    path.join(process.cwd(), "data", "app.db"),
-  );
-}
-
-function backupDir(): string {
-  return resolveRuntimePath(
-    process.env.BACKUP_DIR,
-    path.join(process.cwd(), "backups"),
-  );
-}
-
-function displayPath(target: string): string {
-  const relative = path.relative(process.cwd(), target);
-  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
-    return target;
-  }
-  return relative.split(path.sep).join("/");
 }
 
 async function fileSize(file: string): Promise<number> {
@@ -152,9 +134,9 @@ async function summaryReferences() {
 }
 
 export async function getStorageOverview(): Promise<StorageOverview> {
-  const dbFile = databaseFile();
+  const dbFile = databaseFilePath();
   const uploadsDirectory = uploadDir();
-  const backupsDirectory = backupDir();
+  const backupsDirectory = backupDirectory();
 
   const [
     references,
@@ -165,7 +147,7 @@ export async function getStorageOverview(): Promise<StorageOverview> {
     examDoneRows,
     examOpenRows,
     uploadFiles,
-    backupFiles,
+    backups,
     mainBytes,
     walBytes,
     shmBytes,
@@ -184,7 +166,7 @@ export async function getStorageOverview(): Promise<StorageOverview> {
       .from(examAttempts)
       .where(isNull(examAttempts.completedAt)),
     listFiles(uploadsDirectory, isStoredName),
-    listFiles(backupsDirectory, (name) => name.toLowerCase().endsWith(".db")),
+    listBackups(),
     fileSize(dbFile),
     fileSize(`${dbFile}-wal`),
     fileSize(`${dbFile}-shm`),
@@ -210,18 +192,17 @@ export async function getStorageOverview(): Promise<StorageOverview> {
     .filter(([name]) => !uploadedNames.has(name))
     .map(([name, owner]) => ({ name, ...owner }))
     .sort((a, b) => a.summaryTitle.localeCompare(b.summaryTitle));
-  const sortedBackups = [...backupFiles].sort((a, b) => b.modifiedAt - a.modifiedAt);
 
   return {
     database: {
-      path: displayPath(dbFile),
+      path: displayRuntimePath(dbFile),
       mainBytes,
       walBytes,
       shmBytes,
       totalBytes: mainBytes + walBytes + shmBytes,
     },
     uploads: {
-      dir: displayPath(uploadsDirectory),
+      dir: displayRuntimePath(uploadsDirectory),
       totalFiles: uploadFiles.length,
       totalBytes: uploadFiles.reduce((total, file) => total + file.size, 0),
       referencedFiles: referenced.length,
@@ -241,10 +222,11 @@ export async function getStorageOverview(): Promise<StorageOverview> {
       summaryTextBytes: references.textBytes,
     },
     backups: {
-      dir: displayPath(backupsDirectory),
-      count: backupFiles.length,
-      totalBytes: backupFiles.reduce((total, file) => total + file.size, 0),
-      latest: sortedBackups[0] ?? null,
+      dir: displayRuntimePath(backupsDirectory),
+      count: backups.length,
+      totalBytes: backups.reduce((total, backup) => total + backup.sizeBytes, 0),
+      latest: backups[0] ?? null,
+      entries: backups,
     },
     disk,
   };

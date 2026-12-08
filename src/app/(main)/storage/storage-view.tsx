@@ -8,8 +8,13 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteOrphanImages } from "@/app/actions/storage";
+import {
+  createBackupAction,
+  restoreBackupAction,
+} from "@/app/actions/backup";
 import { cn, formatBytes, formatDate } from "@/lib/utils";
 import type { StorageOverview } from "@/lib/storage";
+import type { BackupEntry } from "@/lib/backup";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -17,6 +22,8 @@ import {
   CheckCircle2,
   Database,
   Image as ImageIcon,
+  Plus,
+  RotateCcw,
   Server,
   Trash2,
 } from "lucide-react";
@@ -65,7 +72,11 @@ function CountTile({ label, value }: { label: string; value: number }) {
 export function StorageView({ overview }: StorageViewProps) {
   const router = useRouter();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [restoreTarget, setRestoreTarget] = useState<BackupEntry | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [activeAction, setActiveAction] = useState<
+    "create" | "restore" | "delete" | null
+  >(null);
   const [message, setMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -82,6 +93,7 @@ export function StorageView({ overview }: StorageViewProps) {
       : 0;
 
   function handleDelete() {
+    setActiveAction("delete");
     startTransition(async () => {
       try {
         const result = await deleteOrphanImages();
@@ -99,6 +111,59 @@ export function StorageView({ overview }: StorageViewProps) {
           type: "error",
           text: "Gagal menghapus gambar. Coba lagi.",
         });
+      } finally {
+        setActiveAction(null);
+      }
+    });
+  }
+
+  function handleCreateBackup() {
+    setActiveAction("create");
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const result = await createBackupAction();
+        if (result.ok) {
+          setMessage({
+            type: "success",
+            text: `Backup dibuat: ${result.entry.name} (${formatBytes(result.entry.sizeBytes)}).`,
+          });
+          router.refresh();
+        } else {
+          setMessage({ type: "error", text: result.error });
+        }
+      } catch {
+        setMessage({ type: "error", text: "Gagal membuat backup. Coba lagi." });
+      } finally {
+        setActiveAction(null);
+      }
+    });
+  }
+
+  function handleRestore() {
+    if (!restoreTarget) return;
+    const target = restoreTarget;
+    setActiveAction("restore");
+    setMessage(null);
+    startTransition(async () => {
+      try {
+        const result = await restoreBackupAction(target.name);
+        if (result.ok) {
+          setRestoreTarget(null);
+          setMessage({
+            type: "success",
+            text: result.result.uploadsRestored
+              ? `Backup dipulihkan beserta ${result.result.uploadFiles} gambar.`
+              : "Backup database dipulihkan. Gambar saat ini tidak diubah.",
+          });
+          router.refresh();
+        } else {
+          setMessage({ type: "error", text: result.error });
+        }
+      } catch {
+        setMessage({ type: "error", text: "Gagal memulihkan backup. Coba lagi." });
+      } finally {
+        setActiveAction(null);
       }
     });
   }
@@ -187,12 +252,12 @@ export function StorageView({ overview }: StorageViewProps) {
               <p className="text-xs font-medium">Backup terakhir</p>
             </div>
             <p className="mt-1 text-2xl font-bold text-gray-900 dark:text-gray-100">
-              {backups.latest ? formatBytes(backups.latest.size) : "Belum ada"}
+              {backups.latest ? formatBytes(backups.latest.sizeBytes) : "Belum ada"}
             </p>
             <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
               {backups.latest
-                ? formatDate(backups.latest.modifiedAt)
-                : "Jalankan npm run backup"}
+                ? formatDate(backups.latest.createdAt)
+                : "Buat backup di bawah"}
             </p>
           </Card>
         </div>
@@ -375,33 +440,81 @@ export function StorageView({ overview }: StorageViewProps) {
         </Card>
 
         <Card className="border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-          <div className="flex items-center gap-2">
-            <Server size={16} className="text-primary-600 dark:text-primary-400" />
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-              Backup & Server
-            </h2>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              <Server size={16} className="mt-0.5 text-primary-600 dark:text-primary-400" />
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  Backup & Server
+                </h2>
+                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  Cadangkan database dan gambar, lalu pulihkan saat diperlukan.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-[44px] gap-1.5"
+              onClick={handleCreateBackup}
+              disabled={isPending}
+            >
+              <Plus size={15} />
+              {activeAction === "create" ? "Membuat..." : "Buat backup"}
+            </Button>
           </div>
 
-          <dl className="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
+          <dl className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
             <StatRow label="Folder backup" value={backups.dir} mono />
             <StatRow label="Jumlah backup" value={`${backups.count} berkas`} />
             <StatRow label="Total backup" value={formatBytes(backups.totalBytes)} />
-            <StatRow
-              label="Backup terakhir"
-              value={
-                backups.latest
-                  ? `${backups.latest.name} (${formatBytes(backups.latest.size)})`
-                  : "Belum ada"
-              }
-              mono={Boolean(backups.latest)}
-            />
-            {backups.latest && (
-              <StatRow
-                label="Waktu backup"
-                value={formatDate(backups.latest.modifiedAt)}
-              />
-            )}
           </dl>
+
+          <h3 className="mt-4 text-xs font-semibold text-gray-700 dark:text-gray-300">
+            Daftar backup
+          </h3>
+
+          {backups.entries.length === 0 ? (
+            <p className="mt-2 rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
+              Belum ada backup. Buat backup pertama untuk menyimpan salinan database
+              dan gambar.
+            </p>
+          ) : (
+            <ul className="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
+              {backups.entries.map((backup) => (
+                <li
+                  key={backup.name}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className="truncate text-xs font-medium text-gray-900 dark:text-gray-100"
+                      title={backup.name}
+                    >
+                      {backup.name}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
+                      {formatDate(backup.createdAt)} · {formatBytes(backup.sizeBytes)}
+                      {backup.kind === "full"
+                        ? ` · ${backup.uploadFiles} gambar`
+                        : " · database saja"}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-[44px] gap-1.5"
+                    onClick={() => setRestoreTarget(backup)}
+                    disabled={isPending}
+                  >
+                    <RotateCcw size={14} />
+                    Pulihkan
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {disk ? (
             <div className="mt-4">
@@ -426,6 +539,50 @@ export function StorageView({ overview }: StorageViewProps) {
           )}
         </Card>
       </div>
+
+      <Dialog
+        open={restoreTarget !== null}
+        onClose={() => {
+          if (!isPending) setRestoreTarget(null);
+        }}
+        title="Pulihkan Backup"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            Pulihkan data dari{" "}
+            <span className="font-medium break-all">{restoreTarget?.name}</span>?
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Seluruh isi database saat ini akan diganti dengan data backup
+            {restoreTarget?.kind === "full"
+              ? `, termasuk ${restoreTarget.uploadFiles} gambar.`
+              : ". Gambar saat ini tidak diubah."}
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            Pengaturan akun dan kata sandi juga mengikuti isi backup.
+          </p>
+          <p className="text-xs font-medium text-red-600 dark:text-red-400">
+            Buat backup terbaru dulu jika ada perubahan yang ingin disimpan.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              className="min-h-[44px]"
+              onClick={() => setRestoreTarget(null)}
+              disabled={isPending}
+            >
+              Batal
+            </Button>
+            <Button
+              className="min-h-[44px]"
+              onClick={handleRestore}
+              disabled={isPending}
+            >
+              {activeAction === "restore" ? "Memulihkan..." : "Pulihkan"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
       <Dialog
         open={showDeleteModal}

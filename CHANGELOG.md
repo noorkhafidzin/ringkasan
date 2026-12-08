@@ -4,7 +4,19 @@ Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip
 
 ## [Unreleased]
 
-Belum ada perubahan.
+Pencadangan dan pemulihan langsung dari halaman Penyimpanan dan Database.
+
+### Ditambahkan
+- Tombol **Buat backup** di halaman Penyimpanan dan Database untuk membuat snapshot database dan gambar tanpa menjalankan perintah terminal.
+- Daftar backup berisi waktu pembuatan, ukuran, dan jumlah gambar, dengan tombol **Pulihkan** pada setiap entri.
+- Dialog konfirmasi pemulihan yang menjelaskan bahwa data saat ini akan diganti dan menyarankan membuat backup terbaru terlebih dahulu.
+- Dukungan pemulihan untuk backup folder lengkap (database dan gambar) maupun berkas `.db` lama dari `npm run backup`.
+- Validasi integritas database, kecocokan struktur tabel, dan pemeriksaan relasi sebelum data backup dipakai.
+- Penggantian gambar yang aman: gambar lama dipulihkan kembali jika pemulihan database gagal.
+
+### Diubah
+- Folder `backups/` kini menyimpan backup lengkap sebagai subfolder berisi `app.db`, `uploads/`, dan `manifest.json`, sementara berkas `.db` lama tetap dikenali.
+- Daftar backup otomatis dibatasi tujuh salinan terbaru, sama seperti skrip `npm run backup`.
 
 ## [0.3.0] - 2026-12-07
 
