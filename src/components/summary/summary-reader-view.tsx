@@ -77,7 +77,7 @@ export function SummaryReaderView({
       />
 
       <div className="mx-auto w-full max-w-2xl p-4 pb-28 xl:grid xl:max-w-5xl xl:grid-cols-[minmax(0,1fr)_15rem] xl:items-start xl:gap-10">
-        <article className="min-w-0 overflow-x-hidden">
+        <article className="min-w-0 overflow-x-clip">
           {/* Meta Bar at the top of the summary */}
           <div className="mb-6 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-xs dark:border-gray-800 dark:bg-gray-900">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-gray-800">

@@ -10,7 +10,7 @@ export interface TocHeading {
 export function markdownWrapperClass(inline?: boolean): string {
   return inline
     ? "prose prose-sm max-w-none inline-block not-prose align-middle dark:prose-invert"
-    : "prose prose-sm max-w-none w-full max-w-full min-w-0 overflow-x-hidden break-words [overflow-wrap:anywhere] dark:prose-invert";
+    : "prose prose-sm max-w-none w-full max-w-full min-w-0 overflow-x-clip break-words [overflow-wrap:anywhere] dark:prose-invert";
 }
 
 export function getNodeText(node: React.ReactNode): string {

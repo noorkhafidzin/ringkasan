@@ -167,7 +167,7 @@ export function ExamPlayer({
             disabled={isPending}
             aria-label="Selesaikan ujian"
             className={cn(
-              "min-h-[38px] shrink-0 cursor-pointer gap-1.5 px-2.5 text-xs font-semibold",
+              "min-h-[44px] shrink-0 cursor-pointer gap-1.5 px-2.5 text-xs font-semibold",
               answered === total
                 ? "border-transparent bg-green-600 text-white hover:bg-green-700"
                 : "border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800",
@@ -189,7 +189,7 @@ export function ExamPlayer({
               type="button"
               onClick={() => setCurrent(index)}
               className={cn(
-                "flex h-8 min-w-[32px] shrink-0 cursor-pointer items-center justify-center rounded-lg border px-1.5 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                "flex h-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                 isCurrent
                   ? "border-primary-600 bg-primary-600 text-white shadow-sm ring-2 ring-primary-200 dark:ring-primary-800"
                   : isAnswered
@@ -229,7 +229,7 @@ export function ExamPlayer({
                   type="button"
                   onClick={() => select(index)}
                   className={cn(
-                    "flex min-h-[52px] cursor-pointer items-center gap-3 rounded-xl border-2 p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                    "flex min-h-[52px] cursor-pointer items-start gap-3 rounded-xl border-2 p-4 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     selected
                       ? "border-primary-500 bg-primary-50 shadow-sm dark:bg-primary-950/40"
                       : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30",
@@ -246,7 +246,7 @@ export function ExamPlayer({
                     {LETTERS[index]}
                   </span>
                   <div
-                    className="flex-1 text-sm text-gray-800 dark:text-gray-200"
+                    className="flex-1 min-w-0 pt-1.5 text-sm text-gray-800 dark:text-gray-200"
                     dangerouslySetInnerHTML={{ __html: optionHtml }}
                   />
                 </button>
@@ -316,7 +316,7 @@ export function ExamPlayer({
                   aria-label={`Pindah ke soal ${index + 1}`}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "flex h-9 cursor-pointer items-center justify-center rounded-lg border text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                    "flex h-11 cursor-pointer items-center justify-center rounded-lg border text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     isCurrent
                       ? "border-primary-600 bg-primary-600 text-white shadow-sm"
                       : isAnswered
@@ -336,7 +336,7 @@ export function ExamPlayer({
                 variant="outline"
                 onClick={() => setCurrent(Math.max(0, current - 1))}
                 disabled={current === 0}
-                className="min-h-[40px] flex-1 cursor-pointer gap-1 px-2"
+                className="min-h-[44px] flex-1 cursor-pointer gap-1 px-2"
               >
                 <ChevronLeft size={16} />
                 Sebelumnya
@@ -344,7 +344,7 @@ export function ExamPlayer({
               <Button
                 onClick={() => setCurrent(Math.min(total - 1, current + 1))}
                 disabled={current === total - 1}
-                className="min-h-[40px] flex-1 cursor-pointer gap-1 px-2"
+                className="min-h-[44px] flex-1 cursor-pointer gap-1 px-2"
               >
                 Berikutnya
                 <ChevronRight size={16} />
@@ -354,7 +354,7 @@ export function ExamPlayer({
               onClick={handleSubmit}
               disabled={isPending}
               className={cn(
-                "min-h-[40px] cursor-pointer gap-1.5 font-semibold",
+                "min-h-[44px] cursor-pointer gap-1.5 font-semibold",
                 answered === total
                   ? "border-transparent bg-green-600 text-white hover:bg-green-700"
                   : "border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800",

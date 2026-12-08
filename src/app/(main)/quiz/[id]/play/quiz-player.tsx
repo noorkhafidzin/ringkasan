@@ -143,7 +143,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
             onClick={handleSubmit}
             disabled={isPending}
             className={cn(
-              "min-h-[38px] px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer lg:hidden",
+              "min-h-[44px] px-3 text-xs font-semibold gap-1.5 shrink-0 cursor-pointer lg:hidden",
               answered === total
                 ? "bg-green-600 hover:bg-green-700 text-white border-transparent"
                 : "text-gray-700 hover:bg-gray-100 border-gray-300 dark:text-gray-300 dark:hover:bg-gray-800 dark:border-gray-700",
@@ -166,7 +166,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
               type="button"
               onClick={() => setCurrent(i)}
               className={cn(
-                "h-8 min-w-[32px] px-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                "h-11 min-w-[44px] px-2 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                 isCurrent
                   ? "border-primary-600 bg-primary-600 text-white shadow-sm ring-2 ring-primary-200 dark:ring-primary-800"
                   : isAnswered
@@ -206,7 +206,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                   type="button"
                   onClick={() => select(i)}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                    "flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-all min-h-[52px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     selected
                       ? "border-primary-500 bg-primary-50 shadow-sm dark:bg-primary-950/40"
                       : "border-gray-200 bg-white hover:border-primary-300 hover:bg-primary-50/50 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30",
@@ -219,7 +219,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                     {LETTERS[i]}
                   </span>
                   <div
-                    className="flex-1 text-sm text-gray-800 dark:text-gray-200"
+                    className="flex-1 min-w-0 pt-1.5 text-sm text-gray-800 dark:text-gray-200"
                     dangerouslySetInnerHTML={{ __html: optHtml }}
                   />
                 </button>
@@ -258,7 +258,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                   aria-label={`Pindah ke soal ${i + 1}`}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "flex h-9 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
+                    "flex h-11 items-center justify-center rounded-lg border text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500",
                     isCurrent
                       ? "border-primary-600 bg-primary-600 text-white shadow-sm"
                       : isAnswered
@@ -278,7 +278,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
                 variant="outline"
                 onClick={() => setCurrent(Math.max(0, current - 1))}
                 disabled={current === 0}
-                className="flex-1 min-h-[40px] gap-1 px-2 cursor-pointer"
+                className="flex-1 min-h-[44px] gap-1 px-2 cursor-pointer"
               >
                 <ChevronLeft size={16} />
                 Sebelumnya
@@ -286,7 +286,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
               <Button
                 onClick={() => setCurrent(Math.min(total - 1, current + 1))}
                 disabled={current === total - 1}
-                className="flex-1 min-h-[40px] gap-1 px-2 cursor-pointer"
+                className="flex-1 min-h-[44px] gap-1 px-2 cursor-pointer"
               >
                 Berikutnya
                 <ChevronRight size={16} />
@@ -296,7 +296,7 @@ export function QuizPlayer({ quizId, quizTitle, questions, shuffle = true }: Qui
               onClick={handleSubmit}
               disabled={isPending}
               className={cn(
-                "min-h-[40px] font-semibold gap-1.5 cursor-pointer",
+                "min-h-[44px] font-semibold gap-1.5 cursor-pointer",
                 answered === total
                   ? "bg-green-600 hover:bg-green-700 text-white border-transparent"
                   : "text-gray-700 border-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:border-gray-700 dark:hover:bg-gray-800",

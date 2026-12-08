@@ -2,6 +2,17 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
+## [Unreleased]
+
+### Ditambahkan
+- Daftar latihan pada halaman SKS untuk melompat ke tiap set latihan. Daftar hanya memuat judul set, tanpa nomor soal.
+
+### Diperbaiki
+- Teks sel tabel tidak lagi menempel ke tepi kiri kartu tabel.
+- Kotak soal di latihan dan ujian tidak lagi memunculkan bilah gulir kecil yang menggeser teks.
+- Teks opsi latihan dan ujian sejajar dengan huruf pilihan saat opsi lebih dari satu baris.
+- Target sentuh pemilih soal dan tombol navigasi latihan serta ujian diperbesar menjadi 44px.
+
 ## [0.4.0] - 2026-12-08
 
 Pencadangan dan pemulihan langsung dari halaman Penyimpanan dan Database.

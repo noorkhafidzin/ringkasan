@@ -36,6 +36,25 @@ body {
   min-height: 100vh;
 }
 
+/* Tailwind Typography removes horizontal padding on the first and last cell.
+   Inside the bordered table card that leaves text touching the left border. */
+.prose table th,
+.prose table td {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+/* Typography's first/last-child rules are more specific than the rule above. */
+.prose table th:first-child,
+.prose table td:first-child {
+  padding-left: 0.75rem;
+}
+
+.prose table th:last-child,
+.prose table td:last-child {
+  padding-right: 0.75rem;
+}
+
 /* KaTeX formula containment: scroll inside its block if formula is wide, never leak to canvas */
 .katex-display {
   max-width: 100% !important;
