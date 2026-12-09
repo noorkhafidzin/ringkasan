@@ -2,7 +2,9 @@
 
 Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip Keep a Changelog.
 
-## [Unreleased]
+## [0.4.1] - 2026-12-09
+
+Perbaikan tampilan tabel, daftar isi SKS, opsi soal, dan filter mata kuliah.
 
 ### Ditambahkan
 - Daftar latihan pada halaman SKS untuk melompat ke tiap set latihan. Daftar hanya memuat judul set, tanpa nomor soal.
