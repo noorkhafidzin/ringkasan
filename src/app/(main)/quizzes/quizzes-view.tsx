@@ -46,7 +46,7 @@ export function QuizzesView({ data }: QuizzesViewProps) {
       <div className="mx-auto max-w-lg p-4 flex flex-col gap-4 md:max-w-3xl">
         {/* Filter Pills per Matkul / Mapel */}
         {subjectList.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
             <button
               type="button"
               onClick={() => setSelectedSubject("all")}

@@ -283,7 +283,7 @@ export function ExamSetupView({ quizzes }: ExamSetupViewProps) {
               <div
                 role="tablist"
                 aria-label="Pilih mata kuliah"
-                className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none"
+                className="mt-3 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0"
               >
                 {subjectGroups.map((subject) => {
                   const isActive = subject.id === activeSubjectId;

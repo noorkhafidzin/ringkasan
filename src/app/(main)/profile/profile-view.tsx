@@ -346,7 +346,7 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
 
               {/* Filter Pills per Matkul / Mapel */}
               {subjects.length > 0 && (
-                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
                   <button
                     type="button"
                     onClick={() => setSelectedSubject("all")}
@@ -376,7 +376,7 @@ export function ProfileView({ profile, analysis, examAnalysis }: ProfileViewProp
               )}
 
               {/* Filter status pengerjaan */}
-              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+              <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible md:pb-0">
                 {([
                   { key: "all", label: `Semua (${analysis.totalQuizzes})` },
                   { key: "attempted", label: `Sudah dikerjakan (${analysis.attemptedQuizzes})` },

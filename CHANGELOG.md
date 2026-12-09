@@ -12,6 +12,7 @@ Semua perubahan tercatat pada dokumen ini. Format penulisan mengacu pada prinsip
 - Kotak soal di latihan dan ujian tidak lagi memunculkan bilah gulir kecil yang menggeser teks.
 - Teks opsi latihan dan ujian sejajar dengan huruf pilihan saat opsi lebih dari satu baris.
 - Target sentuh pemilih soal dan tombol navigasi latihan serta ujian diperbesar menjadi 44px.
+- Deretan filter mata kuliah pada daftar latihan, simulasi ujian, dan profil kini membungkus ke baris berikutnya di layar lebar, sehingga semua filter terlihat tanpa perlu menggulir horizontal.
 
 ## [0.4.0] - 2026-12-08
 
